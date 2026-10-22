@@ -77,6 +77,9 @@ apply.
 
 Blank checking uses the flash controller's devicetree ``erase-value`` and
 excludes the trailing checksum bytes preserved by the non-ECT vendor writer.
+The controller is resolved from either the flash memory node or a
+``zephyr,mapped-partition`` selected by ``zephyr,flash``. This does not
+change the selected flash window or the vendor reference-storage addresses.
 It is an overwrite guard, not authentication or an atomic power-fail-safe
 record. A deliberately erased reference can be provisioned again; the API
 provides no erase/reprovision operation. "Once" means establishing the approved
