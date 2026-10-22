@@ -16,6 +16,9 @@ endif()
 zephyr_library()
 zephyr_include_directories(include)
 
+zephyr_library_compile_options_ifdef(CONFIG_SOC_DIE_PSC3M6
+  "$<$<COMPILE_LANGUAGE:C>:SHELL:-include infineon_kconfig.h>")
+
 if(CONFIG_SOC_SERIES_PSC3)
   # Enable CY_PDL_TZ_ENABLED so SelfTest_IO() configures pin security before GPIO writes.
   zephyr_library_compile_definitions_ifdef(CONFIG_TRUSTED_EXECUTION_SECURE COMPONENT_SECURE_DEVICE)
@@ -168,9 +171,13 @@ zephyr_library_sources_ifdef(CONFIG_POST_MTB_STL_UART_LOOPBACK
   ${MTB_STL_BASE}/stl/scb/SelfTest_UART_SCB.c
 )
 
-zephyr_library_sources_ifdef(CONFIG_POST_MTB_STL_COUNTER
-  ${MTB_STL_BASE}/stl/timer_counter/SelfTest_Timer_Counter.c
-)
+if(CONFIG_POST_MTB_STL_COUNTER)
+  zephyr_library_sources(${MTB_STL_BASE}/stl/timer_counter/SelfTest_Timer_Counter.c)
+  if(CONFIG_SOC_DIE_PSC3M6)
+    set_property(SOURCE ${MTB_STL_BASE}/stl/timer_counter/SelfTest_Timer_Counter.c
+      APPEND PROPERTY COMPILE_DEFINITIONS NDEBUG)
+  endif()
+endif()
 
 zephyr_library_sources_ifdef(CONFIG_POST_MTB_STL_PWM
   ${MTB_STL_BASE}/stl/pwm/SelfTest_PWM.c

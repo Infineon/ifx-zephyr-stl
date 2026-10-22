@@ -31,15 +31,16 @@ workspace, with its Python environment activated, run:
 
    west update ifx-zephyr-stl
    python modules/lib/ifx-zephyr-stl/update_assets.py
-   west build -b kit_psc3m5_evk -d build-post-core \
+   west build -b kit_psc3m6_eval -d build-post-core \
      ifx-zephyr-sdk/samples/post/post-mtb-stl
+
+The example above targets PSC3M6. Sample configurations for PSoC4 and PSC3M5
+are also available.
 
 West checks out only the internal integration repository. Neither a full
 ``west update`` nor ``west update ifx-zephyr-stl`` fetches the vendor sources
 or executes the script. ``mtb-stl`` is not a west project, so
 ``west update mtb-stl`` is not available.
-The integration revision must first be published to the internal remote;
-a local-only ``master`` branch cannot be fetched by other developers.
 
 A plain Git clone contains only the adaptation and integration tooling.
 Run ``python update_assets.py`` inside that clone to fetch the vendor sources;
