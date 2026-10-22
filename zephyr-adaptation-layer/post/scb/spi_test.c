@@ -24,7 +24,11 @@ const cy_stc_scb_spi_config_t spi_config_stl = {
 	.enableInputFilter = false,
 	.enableFreeRunSclk = false,
 	.enableMisoLateSample = true,
+#if (defined(CY_IP_MXSCB_VERSION) && (CY_IP_MXSCB_VERSION >= 4) && (CY_IP_MXSCB_VERSION_MINOR >= 5))
+	.enableTransferSeparation = false,
+#else
 	.enableTransferSeperation = false,
+#endif
 	.ssPolarity = CY_SCB_SPI_ACTIVE_LOW,
 #if defined(CY_IP_M0S8SCB)
 	.ssSetupDelay = CY_SCB_SPI_SS_SETUP_DELAY_0_75_CYCLES,
