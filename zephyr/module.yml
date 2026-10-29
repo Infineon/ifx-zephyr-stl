@@ -6,5 +6,5 @@
 name: mtb-stl
 
 build:
-  cmake: zephyr-adaptation-layer
-  kconfig: zephyr-adaptation-layer/Kconfig
+  cmake: .
+  kconfig: Kconfig
