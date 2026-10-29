@@ -1,0 +1,422 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Infineon Technologies AG,
+# SPDX-FileCopyrightText: or an affiliate of Infineon Technologies AG. All rights reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Infineon MTB-STL POST (Power-On Self-Test) framework.
+
+  Each child node defines a single self-test. The C code locates children
+  by DT_NODELABEL, reads properties with DT_PROP / DT_PHANDLE, and
+  determines the test type from which properties are present (e.g. a
+  node with "scb" is an SCB test, a node with "tcpwm" is a TCPWM test).
+
+compatible: "infineon,mtb-stl"
+
+include: [base.yaml]
+
+properties:
+  status:
+    type: string
+
+child-binding:
+  description: |
+    An individual MTB-STL self-test configuration node.
+
+    Use only the properties relevant to a given test type.
+    Unused properties should be omitted (all are optional).
+
+  properties:
+    pc5555-address:
+      type: int
+      description: |
+        Executable flash address for the PC5555 helper, required in
+        cpu_pc_test when the program counter test is enabled. Select the
+        device-specific 0x5555 pattern address, aligned to 4 bytes, after
+        ROM startup data and before pcaaaa-address.
+
+    pcaaaa-address:
+      type: int
+      description: |
+        Executable flash address for the PCAAAA helper, required with
+        pc5555-address. Select the device-specific 0xAAAA pattern address,
+        aligned to 4 bytes. Both helpers must fit inside the flash image.
+
+    ram-region:
+      type: phandle
+      description: |
+        Boot-only March test region, required in ram_test when the SRAM
+        March test is enabled. Must reference an enabled
+        mmio-sram node with nonzero reg size inside zephyr,sram. The linker
+        places data/BSS here, reserve space before it for RAM functions,
+        noinit storage, and boot stacks. Only this region is tested, with
+        chunked save/restore. No concurrent DMA or other bus-master access.
+
+    ram-save-region:
+      type: phandle
+      description: |
+        Exclusive backup SRAM required with ram-region. Must reference an
+        enabled mmio-sram node with nonzero reg size outside zephyr,sram and
+        disjoint from ram-region. Contents are destroyed, no application data
+        or concurrent DMA or other bus-master access is allowed. If smaller
+        than ram-region, its size must divide the test size exactly.
+
+    gpio-port-masks:
+      type: uint8-array
+      description: |
+        GPIO pin selection for the GPIO self-test. Each byte is a port mask,
+        starting with port 0, bit n selects pin n in that port. Trailing ports
+        omitted from the array are not tested. The array must select at least
+        one pin and must not exceed the vendor library's IO_PORTS count.
+
+    # SCB test (UART loopback / SPI loopback / I2C master-slave)
+    scb:
+      type: phandle
+      description: |
+        Reference to the SoC SCB node the application uses.
+        This is the device under test. The compatible string on the
+        target node determines which self-test function runs.
+
+    scb-slave:
+      type: phandle
+      description: |
+        Second SCB instance for I2C slave role (test fixture).
+        Required only when the "scb" target has compatible "infineon,i2c".
+        Must be physically wired to the master's SCL/SDA lines.
+
+    uart-parity:
+      type: int
+      default: 0
+      enum: [0, 2, 3]
+      description: |
+        UART parity for loopback test.
+        0 = no parity, 2 = even, 3 = odd.
+
+    uart-stop-bits:
+      type: int
+      default: 2
+      enum: [2, 3, 4, 5, 6, 7, 8]
+      description: |
+        UART stop bits for loopback test.
+        Hardware encoding: 2 = 1 stop bit, 3 = 1.5, 4 = 2, etc.
+        Each increment adds 0.5 stop bits.
+
+    # SPI loopback
+    spi-sub-mode:
+      type: int
+      default: 0
+      description: SPI sub-mode
+
+    spi-sclk-mode:
+      type: int
+      default: 0
+      description: SPI clock mode (CPOL/CPHA)
+
+    spi-oversample:
+      type: int
+      default: 16
+      description: SPI oversampling factor (typically 4-16)
+
+    spi-rx-data-width:
+      type: int
+      default: 8
+      description: RX data width in bits
+
+    spi-tx-data-width:
+      type: int
+      default: 8
+      description: TX data width in bits
+
+    spi-msb-first:
+      type: boolean
+      description: |
+        If present, MSB first transmission.
+        If absent, LSB first is used.
+
+
+    # I2C test
+    i2c-test-slave-addrs:
+      type: int
+
+    i2c-test-slave-addrs-mask:
+      type: int
+
+    i2c-master-lp-duty-cycle:
+      type: int
+
+    i2c-master-hp-duty-cycle:
+      type: int
+
+    i2c-master-use-rxfifo:
+      type: boolean
+
+    i2c-master-use-txfifo:
+      type: boolean
+
+    i2c-slave-use-rxfifo:
+      type: boolean
+
+    i2c-slave-use-txfifo:
+      type: boolean
+
+    # DMA test
+    dma-channel:
+      type: int
+      description: DMA channel number (0-7).
+
+    # DataWire (DMA DW) channel config - CAT1B DMA DW self-test
+    dma-priority:
+      type: int
+      default: 3
+      description: |
+        DataWire DMA channel priority (0 = highest .. 3 = lowest) for the
+        CAT1B DMA DW self-test.
+
+    dma-preemptable:
+      type: boolean
+      description: |
+        Allow the DataWire DMA channel to be preempted by a higher-priority
+        channel (CAT1B DMA DW self-test).
+
+    dma-bufferable:
+      type: boolean
+      description: |
+        Mark DataWire DMA channel transfers as bufferable (CAT1B DMA DW
+        self-test).
+
+    # TCPWM counter test (interrupt / clock / counter self-tests)
+    tcpwm:
+      type: phandle
+      description: |
+        Reference to a SoC TCPWM counter or PWM child node.
+        Register base and IRQ are inherited from the SoC DTSI via
+        this phandle — no raw integers needed.
+
+    tcpwm-clock:
+      type: phandle
+      description: |
+        This is used, for example, in a clock test where if an
+        application is using the same counter as the test, it
+        might be configured with a different divider value.
+        Therefore, we must use this clock for testing. We will
+        assign it using "Cy_SysClk_PeriphAssignDivider" with the
+        "tcpwm-clock" in the test, and then reassign back the
+        channel that the driver is using in the application.
+
+    tcpwm-period:
+      type: int
+      description: Counter period value for this self-test.
+
+    tcpwm-clock-prescaler:
+      type: int
+      default: 0
+      enum: [0, 1, 2, 3, 4, 5, 6, 7]
+      description: |
+        Clock prescaler (DIVBY_1 through DIVBY_128).
+
+    tcpwm-run-mode:
+      type: int
+      default: 0
+      enum: [0, 1]
+      description: |
+        0 = continuous, 1 = one-shot.
+
+    tcpwm-count-direction:
+      type: int
+      default: 0
+      enum: [0, 1]
+      description: |
+        0 = count up, 1 = count down.
+
+    tcpwm-compare-or-capture:
+      type: int
+      default: 0
+      enum: [0, 2]
+      description: |
+        0 = compare mode, 2 = capture mode.
+
+    tcpwm-compare0:
+      type: int
+      default: 16384
+      description: Compare register 0 value for this test.
+
+    tcpwm-compare1:
+      type: int
+      default: 16384
+      description: Compare register 1 value for this test.
+
+    tcpwm-interrupt-sources:
+      type: int
+      default: 0
+      enum: [0, 1, 2, 3]
+      description: |
+        Interrupt source mask.
+        0 = none, 1 = overflow, 2 = compare match, 3 = both.
+
+    # Clock test (WDT cross-check parameters)
+    wdt-ignore-bits:
+      type: int
+      default: 3
+      description: |
+        Number of lower WDT counter bits to ignore when comparing
+        against the TCPWM counter in the clock accuracy test.
+        Higher values widen the tolerance window.
+        Only used by the clock accuracy test.
+
+    # PWM test (gatekill self-test)
+    pwm-mode:
+      type: int
+      default: 4
+      enum: [0, 1, 2, 3, 4, 5, 6]
+      description: PWM operating mode (4 = CY_TCPWM_PWM_MODE_PWM).
+
+    pwm-alignment:
+      type: int
+      default: 0
+      enum: [0, 1, 2, 3]
+      description: |
+        0 = left-aligned, 1 = right, 2 = center, 3 = asymmetric.
+
+    pwm-dead-time-clocks:
+      type: int
+      default: 0
+      description: Dead time in clock cycles.
+
+    pwm-period0:
+      type: int
+      description: First PWM period value.
+
+    pwm-period1:
+      type: int
+      description: Second PWM period value (for period swapping).
+
+    pwm-enable-period-swap:
+      type: boolean
+      description: Enable period value swapping.
+
+    pwm-compare0:
+      type: int
+      description: First compare value for PWM duty cycle.
+
+    pwm-compare1:
+      type: int
+      description: Second compare value (for compare swapping).
+
+    pwm-enable-compare-swap:
+      type: boolean
+      description: Enable compare value swapping.
+
+    pwm-invert-out:
+      type: int
+      default: 0
+      enum: [0, 1]
+      description: Invert PWM output.
+
+    pwm-invert-out-n:
+      type: int
+      default: 0
+      enum: [0, 1]
+      description: Invert complementary PWM output.
+
+    pwm-kill-mode:
+      type: int
+      default: 2
+      enum: [0, 1, 2]
+      description: |
+        PWM kill mode. 0 = disabled, 1 = stop on kill, 2 = gate mode.
+
+    pwm-in-gpios:
+      type: phandle-array
+      description: PWM input pin node
+
+    # ADC Tests
+    adc:
+      type: phandle
+      description: Holds ADC node for adc test
+
+    adc-vref-sel:
+      type: int
+      description: Internal VREF selection
+
+    adc-neg-sel:
+      type: int
+      description: Internal NEG selection for single-ended conversion
+
+    adc-neg-vref:
+      type: int
+      default: 1
+      description: Hardware control of VREF to NEG switch
+
+    adc-power:
+      type: int
+      description: Power mode
+
+    adc-sub-resolution:
+      type: int
+      description: Conversion resolution for sub-resolution channels
+
+    adc-eos-en:
+      type: boolean
+      description: Enable EOS interrupt output to trigger
+
+    adc-sample-time0:
+      type: int
+      description: Sample time in ADC clocks for Sample Time 0 (3-1023)
+
+    adc-sample-time1:
+      type: int
+      description: Sample time in ADC clocks for Sample Time 1 (3-1023)
+
+    adc-sample-time2:
+      type: int
+      description: Sample time in ADC clocks for Sample Time 2 (3-1023)
+
+    adc-sample-time3:
+      type: int
+      description: Sample time in ADC clocks for Sample Time 3 (3-1023)
+
+    adc-chan-en:
+      type: int
+      description: Channel enable mask
+
+    adc-trig-mode:
+      type: int
+      description: Trigger mode
+
+    adc-range-cond:
+      type: int
+      description: Range detect condition
+
+    adc-avg-cnt:
+      type: int
+      description: Configure number of samples for averaging
+
+    adc-avg-shift:
+      type: boolean
+      description: Enable averaging shift to fit resolution
+
+    adc-sample-time-sel-ch:
+      type: int
+      description: Sampling Timer selection
+
+    adc-sar-mux-switch-msk:
+      type: int
+      description: SAR mux switch mask
+
+    adc-sar-mux-switch-hw-ctrl-msk:
+      type: int
+      description: SAR mux switch hardware control mask
+
+    # DAC test (HPPASS CSG DAC -> SAR ADC internal loopback)
+    csg:
+      type: phandle
+      description: |
+        Reference to the HPPASS CSG node that owns the DAC slice used by
+        the DAC test or the MCPASS v1 internal ADC stimulus.
+        Used to route the DAC output to the SAR AROUTE observability tap.
+
+    dac-slice:
+      type: int
+      description: |
+        CSG DAC slice index (0-4) driven by the DAC self-test or used as
+        the MCPASS v1 internal ADC stimulus.
