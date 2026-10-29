@@ -2,8 +2,9 @@ Infineon Zephyr STL integration
 ##############################
 
 This repository combines unchanged upstream ModusToolbox Safety Test Library
-3.6.0 with the Infineon Zephyr POST adaptation. Only this repository needs to
-be hosted internally. The vendor repository is fetched directly from GitHub.
+3.6.0 with the POST framework and the Infineon Zephyr adaptation. Only this
+repository needs to be hosted internally. The vendor repository is fetched
+directly from GitHub.
 
 Layout
 ******
@@ -15,8 +16,13 @@ Layout
 * ``zephyr-adaptation-layer/``: normal tracked directory containing POST
   wrappers, public APIs, compatibility headers, linker scripts and checksum
   tooling. It is not a separate repository and is not copied into vendor code.
-* ``zephyr/module.yml``: registers the adaptation as the ``mtb-stl`` Zephyr
-  module, preserving existing Kconfig options and public include paths.
+* ``subsys/post/``: generic POST framework, shell commands, userspace support
+  and the linker section that collects and orders registered tests.
+* ``include/zephyr/post/``: public POST framework and vendor-registration APIs.
+* ``dts/bindings/``: the ``infineon,mtb-stl`` devicetree binding.
+* ``zephyr/module.yml``: registers the framework, adaptation and binding as the
+  ``mtb-stl`` Zephyr module, preserving existing Kconfig options and public
+  include paths.
 * ``update_assets.py``: developer setup and release-maintenance tool for verifying
   the configured upstream release and cloning or updating the vendor checkout.
 
@@ -42,7 +48,7 @@ West checks out only the internal integration repository. Neither a full
 or executes the script. ``mtb-stl`` is not a west project, so
 ``west update mtb-stl`` is not available.
 
-A plain Git clone contains only the adaptation and integration tooling.
+A plain Git clone contains the POST framework, adaptation and integration tooling.
 Run ``python update_assets.py`` inside that clone to fetch the vendor sources;
 the updater itself does not require a west workspace. It uses only Python 3's
 standard library and the Git CLI, with network access to GitHub. No PyYAML,
@@ -57,6 +63,30 @@ The old ``modules/lib/mtb-stl`` fork is no longer a west project. Preserve any
 local work there; the SDK does not delete it. Do not explicitly include both
 the old fork and this integration in ``ZEPHYR_MODULES`` or ``EXTRA_ZEPHYR_MODULES``,
 because both provide the same Zephyr module.
+
+POST framework integration
+**************************
+
+This module supplies ``CONFIG_POST``, the ``<zephyr/post/post.h>`` and
+``<zephyr/post/post_vendor.h>`` headers, boot initialization, runtime APIs,
+shell commands and userspace syscall generation. It also registers the
+``infineon,mtb-stl`` binding through its devicetree root. Applications do not
+need additional include paths, linker scripts or binding paths.
+
+Initialization-level execution is internal to the framework's boot hooks,
+not exposed as an application API for repeating boot tests.
+
+Enable ``CONFIG_POST=y`` to use the framework with application-defined tests.
+The framework does not require the vendor checkout when
+``CONFIG_POST_VENDOR_MTB_STL`` is disabled. Enable that option and fetch the
+vendor assets to use the Infineon test wrappers. With ``CONFIG_POST=n``, neither
+the framework nor the wrappers are compiled.
+
+Do not combine this module with a Zephyr tree that still defines the same POST
+framework, public headers, linker section or ``infineon,mtb-stl`` binding.
+Those definitions have moved here and must have only one provider. This move
+does not replace the separate Zephyr board, SoC, HAL or peripheral-driver
+changes required by the Infineon tests, including the I2C and SAR ownership APIs.
 
 Updating the vendor release
 ***************************
@@ -107,6 +137,8 @@ Verify the configured release and clone or update the local vendor checkout:
    python update_assets.py
 
 Successful asset verification does not replace build and hardware validation.
+
+Build and validate the SDK STL samples on the supported boards.
 
 See the `adaptation contract <zephyr-adaptation-layer/README.rst>`_ for test
 coverage, startup provisioning and application-owned peripheral recovery.

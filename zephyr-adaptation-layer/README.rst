@@ -1,7 +1,10 @@
 Zephyr POST adaptation
 #####################
 
-The wrappers in ``post/`` register selected upstream tests with Zephyr POST.
+The wrappers in ``post/`` register selected upstream tests with the POST
+framework provided by this module's ``../subsys/post/`` directory. Public
+framework headers are in ``../include/zephyr/post/`` and the devicetree binding
+is in ``../dts/bindings/``; these are not supplied by Zephyr core.
 Enable ``CONFIG_POST``, ``CONFIG_POST_VENDOR_MTB_STL``, individual options in
 ``Kconfig``, and the required drivers and devicetree nodes. Test options alone
 do not supply wiring, reserve hardware or provide recovery.
