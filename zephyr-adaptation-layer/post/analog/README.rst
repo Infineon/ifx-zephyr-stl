@@ -17,7 +17,7 @@ ADC
 ***
 
 ``CONFIG_POST_MTB_STL_ANALOG`` registers ``mtb_stl_analog``.
-Its contract depends on the hardware path; the PSoC4 SAR protection below
+Its contract depends on the hardware path; the PSoC4 SAR handoff below
 does not apply to the PSC3M5 HPPASS driver.
 
 PSC3M5 internal two-point check
@@ -42,8 +42,8 @@ disconnect failure produce FAIL. After acquiring the internal route, the
 wrapper's exit path stops the DAC and attempts to disconnect it; a disconnect
 error is reported. It does not restore the previous DAC configuration,
 waveform, or ADC sequence. Keep other ADC/DAC/routing users excluded and
-restore their configuration before reuse. There is no SAR-style bypass guard
-for these HPPASS raw-hardware operations.
+restore their configuration before reuse. These HPPASS raw-hardware operations
+have no driver-access guard or deferred-initialization handoff.
 
 PSoC4 external-input check and ownership
 =========================================
@@ -57,51 +57,41 @@ The vendor's ADC tolerance applies here, not the HPPASS tolerance option.
 One selected voltage is checked per invocation; there is no automatic
 two-point stimulus on this path.
 
-When ``CONFIG_ADC`` is enabled, the wrapper first calls the public
-``int ifx_sar_set_stl_bypass(const struct device *dev, bool bypass)`` API
-declared in ``<zephyr/drivers/adc/infineon_sar.h>``. Applications include the
-same header and must check the return value. This API applies only to the
-Infineon SAR driver, not the HPPASS or AutAnalog SAR drivers.
-If takeover fails, it logs the error and returns POST ERROR before test-side
-register writes. Successful takeover masks the driver's IRQ and records STL
-ownership. The test then installs its SAR channel/reference/averaging/routing
-configuration. Vendor comparison success maps to PASS and mismatch to FAIL.
+The classic ``infineon,sar-adc`` device must set ``zephyr,deferred-init`` and
+provide pinctrl and an initialized clock divider. Enable
+``CONFIG_ADC_INFINEON_SAR`` and ``CONFIG_PINCTRL`` for this path.
+The wrapper checks that
+the normal driver is not ready and its IRQ is disabled before test-side
+hardware writes. It applies the pins, assigns the clock, and installs the
+test's SAR channel/reference/averaging/routing configuration. The normal
+driver's static ISR remains connected but cannot consume the conversion's
+EOS status because its NVIC line stays disabled.
 
-The SAR driver's protection is compiled only with ``CONFIG_POST``:
+The vendor comparison produces PASS or FAIL. On every configured
+exit path, the wrapper stops conversion and waits for idle with the configured
+timeout. It then disables and deinitializes the SAR, including test routing,
+and clears EOS and the pending NVIC interrupt. Shutdown timeout is ERROR;
+the wrapper does not forcibly disable a busy SAR or start the normal driver.
+Setup and deinitialization errors are also ERROR.
 
-* Takeover/release uses the existing ADC context semaphore with ``K_NO_WAIT``.
-  An active read/channel setup or busy SAR returns ``-EBUSY`` without changing
-  ownership. Null/unready device, ISR context, and duplicate state requests
-  return ``-ENODEV``, ``-EWOULDBLOCK``, and ``-EALREADY``, respectively.
-* The semaphore is released before STL executes. Synchronous/asynchronous
-  reads and channel setup can obtain it and reject STL-owned hardware with
-  ``-EBUSY``, rather than starting a conversion with its IRQ masked.
-  A rejected asynchronous request returns the error directly; it does not
-  submit a conversion or produce a completion signal.
-* Reads return ``-EIO`` if ownership has been released but the driver's IRQ
-  is still disabled. Ordinary driver behavior is unchanged with
-  ``CONFIG_POST=n``; the bypass API and ownership checks are absent.
+Only vendor PASS and successful cleanup allow ``device_init()``. The normal
+SAR driver then initializes its own configuration/context and enables its
+IRQ. Driver-initialization failure is POST ERROR. Test FAIL/ERROR leaves the
+device uninitialized. This is first-time initialization, not restoration of
+a previous application sequence.
 
-The wrapper never releases bypass automatically after takeover, including
-PASS, comparison FAIL, initialization ERROR, and shutdown timeout.
-Initialization-error cleanup stops conversion and waits for idle before
-disabling the SAR. If shutdown times out, it reports the need for recovery
-and does not forcibly disable a busy SAR.
-
-Recovery must serialize all clients and external triggers, restore an idle
-SAR and its complete runtime configuration, and only then call the public
-driver-specific API with ``false`` and check its return. Release clears pending EOS,
-invalidates the cached sequence-routing mask, and restores the previous IRQ
-enable state. It does not restore or validate all runtime registers; clearing
-bypass alone is not recovery. Channel setup cannot be used to bypass this
-restriction while ownership is retained. The sample provides no complete
-reinitialization API or automatic restore sequence. Full recovery ownership
-remains an architectural decision.
+Applications must check the POST result and device readiness before channel
+setup or reads; driver APIs do not enforce the POST result.
+Defer dependent devices and initialize them only after handoff.
+Keep other hardware users and external triggers
+excluded during POST. An already-ready device or enabled IRQ is rejected,
+not taken over. Correct failures and reset rather than calling
+``device_init()`` to bypass a failed test.
 
 Other MCPASS versions
 ======================
 
-The non-v1 MCPASS branch primes the configured ADC and checks one expected
+The non-v1 MCPASS path primes the configured ADC and checks one expected
 count selected by ``CONFIG_POST_ADC_REF_VOLTAGE2``. It does not generate the
 PSC3M5 two-point stimulus. Validate that platform's routing, stimulus, and
 driver contract separately; the shipped PSC3M5 sample is not proof of support.
@@ -123,9 +113,9 @@ A stuck output matching the configured expectation can pass. Testing the
 opposite state requires a separate stimulus/expectation and run; automatic
 AMUX input swapping is not implemented.
 
-The wrapper does not reconfigure the comparator or install a bypass, so there
-is no test-owned driver restore sequence. Remove test stimulus or restore
-application wiring/routing as required before normal use; do not disturb a
+The wrapper reads the comparator without reconfiguring it. Remove test
+stimulus or restore application wiring/routing as required before normal use;
+do not disturb a
 live comparator client while applying test voltages.
 
 DAC internal loopback
@@ -142,9 +132,9 @@ tolerance. All three vendor checks must succeed for PASS. Device, routing,
 setup, prime-read, or comparison errors produce FAIL. This measures the
 combined DAC/reference/ADC path; it is not an independent DAC calibration.
 
-Unlike the ADC two-point wrapper, this wrapper does not disconnect the
-internal route on exit, including early failures after routing. The vendor
-routine stops the DAC during its vector sequence, but the wrapper does not
+The wrapper does not disconnect the internal route on exit, including early
+failures after routing. The vendor routine stops the DAC during its vector
+sequence, but the wrapper does not
 restore the DAC trigger/mode configuration or previous ADC sequence and
 does not guarantee complete cleanup on every error.
 Reserve the entire shared path, quiesce it after the test, disconnect the

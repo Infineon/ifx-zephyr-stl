@@ -1,7 +1,7 @@
 Infineon Zephyr STL integration
-##############################
+###############################
 
-This repository combines unchanged upstream ModusToolbox Safety Test Library
+This repository combines unmodified upstream ModusToolbox Safety Test Library
 3.6.0 with the POST framework and the Infineon Zephyr adaptation. Only this
 repository needs to be hosted internally. The vendor repository is fetched
 directly from GitHub.
@@ -21,7 +21,7 @@ Layout
 * ``include/zephyr/post/``: public POST framework and vendor-registration APIs.
 * ``dts/bindings/``: the ``infineon,mtb-stl`` devicetree binding.
 * ``zephyr/module.yml``: registers the framework, adaptation and binding as the
-  ``mtb-stl`` Zephyr module, preserving existing Kconfig options and public
+  ``mtb-stl`` Zephyr module, exposing its Kconfig options and public
   include paths.
 * ``update_assets.py``: developer setup and release-maintenance tool for verifying
   the configured upstream release and cloning or updating the vendor checkout.
@@ -37,11 +37,11 @@ workspace, with its Python environment activated, run:
 
    west update ifx-zephyr-stl
    python modules/lib/ifx-zephyr-stl/update_assets.py
-   west build -b kit_psc3m6_eval -d build-post-core \
+   west build -b kit_psc3m5_evk -d build-post-core \
      ifx-zephyr-sdk/samples/post/post-mtb-stl
 
-The example above targets PSC3M6. Sample configurations for PSoC4 and PSC3M5
-are also available.
+The example above targets PSC3M5. Sample configurations for PSoC4 are also
+available.
 
 West checks out only the internal integration repository. Neither a full
 ``west update`` nor ``west update ifx-zephyr-stl`` fetches the vendor sources
@@ -58,11 +58,6 @@ Run the updater again after updating the integration, since the configured
 vendor revision may have changed. Normal builds do not fetch or update assets.
 To inspect vendor changes, use ``git -C mtb-stl status`` or ``git -C mtb-stl diff``
 inside the integration repository; the parent repository ignores that checkout.
-
-The old ``modules/lib/mtb-stl`` fork is no longer a west project. Preserve any
-local work there; the SDK does not delete it. Do not explicitly include both
-the old fork and this integration in ``ZEPHYR_MODULES`` or ``EXTRA_ZEPHYR_MODULES``,
-because both provide the same Zephyr module.
 
 POST framework integration
 **************************
@@ -82,11 +77,13 @@ The framework does not require the vendor checkout when
 vendor assets to use the Infineon test wrappers. With ``CONFIG_POST=n``, neither
 the framework nor the wrappers are compiled.
 
-Do not combine this module with a Zephyr tree that still defines the same POST
-framework, public headers, linker section or ``infineon,mtb-stl`` binding.
-Those definitions have moved here and must have only one provider. This move
-does not replace the separate Zephyr board, SoC, HAL or peripheral-driver
-changes required by the Infineon tests, including the I2C and SAR ownership APIs.
+Use exactly one provider of the POST framework, public headers, linker section
+and ``infineon,mtb-stl`` binding. Zephyr supplies the board, SoC, HAL and
+peripheral-driver support required by the Infineon tests.
+I2C and classic SAR tests require ``zephyr,deferred-init`` on their devices.
+Their normal Zephyr drivers start only after the vendor test and cleanup
+succeed.
+See the adaptation-layer resource contracts before enabling dependent devices.
 
 Updating the vendor release
 ***************************

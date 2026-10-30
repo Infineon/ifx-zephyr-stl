@@ -40,7 +40,6 @@ It disables maskable interrupts while testing and enables them on return.
 The Zephyr wrapper restricts execution to boot; do not call the vendor
 routine as a general service from an arbitrary interrupt-locked context.
 
-Unlike the SCB tests, this wrapper does not leave a driver bypass enabled.
-It still cannot undo physical effects caused by temporarily changing a pin
+Restoring registers cannot undo physical effects caused by temporarily changing a pin
 or make a failed pin safe to use. Apply the application's failure policy
 before using a pin that failed.

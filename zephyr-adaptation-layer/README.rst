@@ -1,10 +1,10 @@
 Zephyr POST adaptation
-#####################
+######################
 
 The wrappers in ``post/`` register selected upstream tests with the POST
 framework provided by this module's ``../subsys/post/`` directory. Public
 framework headers are in ``../include/zephyr/post/`` and the devicetree binding
-is in ``../dts/bindings/``; these are not supplied by Zephyr core.
+is in ``../dts/bindings/``.
 Enable ``CONFIG_POST``, ``CONFIG_POST_VENDOR_MTB_STL``, individual options in
 ``Kconfig``, and the required drivers and devicetree nodes. Test options alone
 do not supply wiring, reserve hardware or provide recovery.
@@ -15,10 +15,24 @@ Compatibility headers, public APIs, linker scripts and wrappers are compiled
 from this directory. Upstream sources are not overwritten or patched.
 
 The `SDK samples <../../../../ifx-zephyr-sdk/samples/post>`_ provide board
-configurations for ``cy8cproto_041tp``, ``kit_psc3m5_evk`` and ``kit_psc3m6_eval``.
-PSC3M6 configurations cover core, TCPWM, UART, SPI and I2C tests; comparator
-and DAC samples target PSC3M5. Links assume the standard west workspace layout.
+configurations for ``cy8cproto_041tp`` and ``kit_psc3m5_evk``. The comparator
+and DAC samples target PSC3M5 only. Links assume the standard west workspace
+layout.
 These examples do not establish qualification on other devices.
+
+SysInt build selection
+**********************
+
+On PSoC4/CAT2, enabling ``CONFIG_POST_VENDOR_MTB_STL`` replaces the PDL
+``cy_sysint.c`` with this module's ``cy_sysint_zephyr.c``. The module removes
+the exact PDL source from the HAL target after all modules are configured;
+neither Zephyr's HAL build files nor vendor sources need POST-specific edits.
+An unexpected HAL target/source layout causes a configuration error.
+
+This is build-time selection for the whole firmware, not a runtime switch
+around each self-test. Without MTB-STL enabled, including builds using only
+``CONFIG_POST``, the normal CAT2 PDL source is used. The CAT2 exclusion does
+not apply to other SoC families.
 
 Test documentation
 ******************
@@ -66,15 +80,23 @@ to restoring its driver. After PASS, FAIL, ERROR or timeout, keep affected
 resources unavailable until the application/platform restores hardware,
 driver context, interrupts, routing and pending status.
 
-I2C and PSoC4 SAR ADC retain bypass while recovery is pending. Their
-``CONFIG_POST``-gated guards reject controller transfers or ADC reads/channel
-setup. Public APIs are declared in ``<zephyr/drivers/i2c/infineon.h>`` and
-``<zephyr/drivers/adc/infineon_sar.h>``. Clearing bypass is not reinitialization.
-Other I2C configuration, target, recovery and PM operations still require
-application serialization. See the SCB and analog documentation.
+I2C and classic SAR use ``zephyr,deferred-init`` on the tested controllers.
+Their clock devices initialize at boot; deferring a controller does not defer
+its clocks. Configure the peripheral dividers for the test in devicetree.
+The adaptation prepares the test resources before the normal drivers start.
+After a vendor PASS and successful cleanup it restores interrupt handling and
+calls ``device_init()``. A test failure or unsafe shutdown leaves the drivers
+uninitialized. Driver-initialization errors are POST ERROR, not PASS.
+Applications must check the overall POST result and device readiness before
+using them. Defer dependent devices too, then initialize those clients after
+the controller handoff; POST does not initialize them automatically.
 
-The samples report results but do not implement complete recovery. Do not
-resume normal use if safe recovery cannot be established.
+The I2C and PSoC4 SAR sample applications report the stored POST results.
+The handoff is first-time boot initialization, not reinitialization of an
+active driver or a runtime
+takeover service. The HPPASS ADC path and other peripheral wrappers have
+their separate recovery requirements. See the SCB and analog documentation.
+Do not resume normal use if safe recovery cannot be established.
 
 Startup provisioning
 ********************
