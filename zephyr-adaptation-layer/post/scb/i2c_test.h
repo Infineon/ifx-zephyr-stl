@@ -16,8 +16,6 @@
 #define I2C_TEST_NODE           DT_NODELABEL(i2c_test)
 #define I2C_MASTER_TEST_NODE    DT_PHANDLE(I2C_TEST_NODE, scb)
 #define I2C_SLAVE_TEST_NODE     DT_PHANDLE(I2C_TEST_NODE, scb_slave)
-#define I2C_MASTER_IRQ_PRIORITY DT_IRQ(I2C_MASTER_TEST_NODE, priority)
-#define I2C_SLAVE_IRQ_PRIORITY  DT_IRQ(I2C_SLAVE_TEST_NODE, priority)
 #endif
 
 #endif

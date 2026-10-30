@@ -178,7 +178,17 @@ static enum post_result mtb_stl_analog_wrapper(const struct post_context *ctx)
 
 #else
 
-#include <zephyr/drivers/adc/infineon_sar.h>
+#include <cmsis_core.h>
+#include <zephyr/drivers/clock_control/clock_control_ifx_cat1.h>
+#include <zephyr/drivers/pinctrl.h>
+#include <zephyr/sys/util.h>
+
+BUILD_ASSERT(DT_PROP_OR(ADC_TEST_NODE, zephyr_deferred_init, 0),
+	     "The classic SAR test requires zephyr,deferred-init");
+BUILD_ASSERT(DT_NODE_HAS_COMPAT(ADC_TEST_NODE, infineon_sar_adc),
+	     "The classic SAR test requires the Infineon SAR ADC driver");
+
+PINCTRL_DT_DEFINE(ADC_TEST_NODE);
 
 const cy_stc_sar_channel_config_t ifx_dut_sar_adc_ch_cfg = {
 	.addr = DT_PROP(ADC_CHAN0_NODE, zephyr_input_positive),
@@ -226,19 +236,43 @@ static enum post_result mtb_stl_analog_wrapper(const struct post_context *ctx)
 	ARG_UNUSED(ctx);
 
 	SAR_Type *base = (SAR_Type *)DT_REG_ADDR(ADC_TEST_NODE);
-	cy_en_sar_status_t sar_res;
-	enum post_result result = POST_RESULT_ERROR;
-
-#ifdef CONFIG_ADC
 	const struct device *adc_dev = DEVICE_DT_GET(ADC_TEST_NODE);
+	const struct device *clock_dev = DEVICE_DT_GET(DT_CLOCKS_CTLR(ADC_TEST_NODE));
+	const struct ifx_cat1_clock clock = {
+		.block = DT_PROP(DT_CLOCKS_CTLR(ADC_TEST_NODE), div_type),
+		.channel = DT_PROP(DT_CLOCKS_CTLR(ADC_TEST_NODE), channel),
+	};
+	const en_clk_dst_t clk_dst = DT_PROP(ADC_TEST_NODE, clk_dst);
+	const uint32_t irq = DT_IRQN(ADC_TEST_NODE);
+	cy_en_sar_status_t sar_res;
+	cy_rslt_t clock_status;
+	enum post_result result = POST_RESULT_ERROR;
 	int err;
 
-	err = ifx_sar_set_stl_bypass(adc_dev, true);
-	if (err != 0) {
-		LOG_ERR("SAR ADC STL takeover failed (%d)", err);
+	if (device_is_ready(adc_dev) || irq_is_enabled(irq)) {
+		LOG_ERR("SAR test requires an uninitialized device and disabled IRQ");
 		return POST_RESULT_ERROR;
 	}
-#endif /* CONFIG_ADC */
+	if (!device_is_ready(clock_dev)) {
+		LOG_ERR("SAR test clock device is not ready");
+		return POST_RESULT_ERROR;
+	}
+
+	/* Apply test pins and clock while the SAR driver is deferred. */
+	err = pinctrl_apply_state(PINCTRL_DT_DEV_CONFIG_GET(ADC_TEST_NODE), PINCTRL_STATE_DEFAULT);
+	if (err != 0) {
+		LOG_ERR("SAR test pin setup failed (%d)", err);
+		return POST_RESULT_ERROR;
+	}
+	clock_status = ifx_cat1_utils_peri_pclk_assign_divider(clk_dst, &clock);
+	if (clock_status != CY_RSLT_SUCCESS) {
+		LOG_ERR("SAR test clock setup failed (%u)", (unsigned int)clock_status);
+		return POST_RESULT_ERROR;
+	}
+	if (ifx_cat1_utils_peri_pclk_get_frequency(clk_dst, &clock) == 0U) {
+		LOG_ERR("SAR test clock is stopped");
+		return POST_RESULT_ERROR;
+	}
 
 	base->MUX_SWITCH0 = DT_PROP(ANALOG_TEST_NODE, adc_sar_mux_switch_msk);
 	base->MUX_SWITCH_HW_CTRL = DT_PROP(ANALOG_TEST_NODE, adc_sar_mux_switch_hw_ctrl_msk);
@@ -253,6 +287,8 @@ static enum post_result mtb_stl_analog_wrapper(const struct post_context *ctx)
 		goto out;
 	}
 
+	/* Leave EOS for vendor polling, not the normal driver's ISR. */
+	Cy_SAR_SetInterruptMask(base, 0U);
 	Cy_SAR_Enable(base);
 
 #ifdef CONFIG_POST_ADC_REF_VOLTAGE2
@@ -266,24 +302,41 @@ static enum post_result mtb_stl_analog_wrapper(const struct post_context *ctx)
 #endif
 
 out:
-	if (result == POST_RESULT_ERROR) {
-		Cy_SAR_SetConvertMode(base, CY_SAR_TRIGGER_MODE_FW_ONLY);
-		Cy_SAR_StopConvert(base);
+	/* Wait for idle before resetting SAR configuration and routing. */
+	Cy_SAR_SetConvertMode(base, CY_SAR_TRIGGER_MODE_FW_ONLY);
+	Cy_SAR_StopConvert(base);
 
-		int64_t start = k_uptime_get();
+	if (!WAIT_FOR(!Cy_SAR_GetBusyStatus(base),
+		      CONFIG_POST_MTB_STL_TEST_TIMEOUT_MS * USEC_PER_MSEC, k_busy_wait(1U))) {
+		LOG_ERR("SAR shutdown timed out, Zephyr driver remains uninitialized");
+		return POST_RESULT_ERROR;
+	}
 
-		while (Cy_SAR_GetBusyStatus(base)) {
-			if (k_uptime_get() - start >= CONFIG_POST_MTB_STL_TEST_TIMEOUT_MS) {
-				LOG_ERR("SAR ADC shutdown timed out; runtime recovery required");
-				return result;
-			}
-			k_busy_wait(1U);
-		}
-		base->CTRL &= ~SAR_CTRL_ENABLED_Msk;
+	sar_res = Cy_SAR_DeInit(base, true);
+	if (sar_res != CY_SAR_SUCCESS) {
+		LOG_ERR("SAR test deinitialization failed (%d)", sar_res);
+		return POST_RESULT_ERROR;
+	}
+	Cy_SAR_ClearInterrupt(base, CY_SAR_INTR_EOS);
+	NVIC_ClearPendingIRQ(irq);
+
+	/* Start the normal driver only after PASS and successful cleanup. */
+	if (result != POST_RESULT_PASS) {
 		return result;
 	}
 
-	return result;
+	err = device_init(adc_dev);
+	if (err != 0) {
+		LOG_ERR("Zephyr SAR initialization failed after POST (%d)", err);
+		irq_disable(irq);
+		Cy_SAR_SetInterruptMask(base, 0U);
+		base->CTRL &= ~SAR_CTRL_ENABLED_Msk;
+		NVIC_ClearPendingIRQ(irq);
+		return POST_RESULT_ERROR;
+	}
+
+	LOG_INF("SAR POST handoff complete: Zephyr driver ready");
+	return POST_RESULT_PASS;
 }
 
 #endif /* CY_IP_MXS40MCPASS */

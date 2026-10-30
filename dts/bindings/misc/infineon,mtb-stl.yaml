@@ -76,6 +76,8 @@ child-binding:
         Reference to the SoC SCB node the application uses.
         This is the device under test. The compatible string on the
         target node determines which self-test function runs.
+        For I2C, the target requires zephyr,deferred-init; POST initializes
+        the normal driver only after a successful test and cleanup.
 
     scb-slave:
       type: phandle
@@ -83,6 +85,7 @@ child-binding:
         Second SCB instance for I2C slave role (test fixture).
         Required only when the "scb" target has compatible "infineon,i2c".
         Must be physically wired to the master's SCL/SDA lines.
+        Requires zephyr,deferred-init and a separate, configured clock divider.
 
     uart-parity:
       type: int
@@ -332,7 +335,11 @@ child-binding:
     # ADC Tests
     adc:
       type: phandle
-      description: Holds ADC node for adc test
+      description: |
+        ADC device under test. Classic infineon,sar-adc devices require
+        zephyr,deferred-init and pinctrl configuration; POST initializes the
+        normal driver only after a successful test and cleanup. HPPASS ADC
+        devices keep their normal initialization.
 
     adc-vref-sel:
       type: int

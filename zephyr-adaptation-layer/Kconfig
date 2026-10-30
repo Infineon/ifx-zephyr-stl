@@ -194,20 +194,33 @@ config POST_MTB_STL_SPI_LOOPBACK
           MTB-STL SPI Loopback self test
 
 config POST_MTB_STL_I2C
-        bool "MTB-STL I2C Communication test"
-        depends on SOC_FAMILY_INFINEON_PSOC4 || SOC_FAMILY_INFINEON_CAT1
-        select USE_INFINEON_I2C
-        help
-          MTB-STL I2C Communication self test.
+	bool "MTB-STL I2C Communication test"
+	depends on SOC_FAMILY_INFINEON_PSOC4 || SOC_FAMILY_INFINEON_CAT1
+	depends on I2C_INFINEON_CAT1_PDL && CPU_CORTEX_M_HAS_VTOR
+	depends on !SMP && !MULTI_LEVEL_INTERRUPTS && !ARM_CUSTOM_INTERRUPT_CONTROLLER
+	depends on !DCACHE
+	select PINCTRL_NON_STATIC
+	help
+	  Boot-only master/slave test before Zephyr driver initialization.
+	  Both SCBs require zephyr,deferred-init and usable clock dividers.
+	  A private hardware-vector copy isolates the test ISRs without
+	  changing Zephyr's ISR tables or MPU configuration. After PASS and
+	  cleanup, initialize the normal drivers. FAIL/ERROR leaves them
+	  uninitialized. Clients must wait for successful POST and readiness.
 
 config POST_MTB_STL_ANALOG
 	bool "MTB-STL Analog Test"
 	depends on SOC_FAMILY_INFINEON_PSOC4 || SOC_FAMILY_INFINEON_CAT1
-	depends on !SOC_DIE_PSC3M5 || (ADC && MFD_INFINEON_HPPASS_CSG)
+	depends on ADC
+	depends on !DT_HAS_INFINEON_SAR_ADC_ENABLED || (ADC_INFINEON_SAR && PINCTRL)
+	depends on !SOC_DIE_PSC3M5 || MFD_INFINEON_HPPASS_CSG
 	select USE_INFINEON_ADC
 	help
 	  Enable MTB-STL ADC tests. PSC3M5 uses a dedicated CSG DAC slice and
 	  internal SAR channel 13 to check two voltage points without wiring.
+	  Classic SAR requires its ADC driver, pinctrl, and zephyr,deferred-init.
+	  It initializes the normal ADC driver only after PASS and successful
+	  test cleanup.
 
 config POST_MTB_STL_COMPARATOR
 	bool "MTB-STL Comparator Test"
