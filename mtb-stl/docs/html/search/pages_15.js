@@ -1,0 +1,27 @@
+var searchData=
+[
+  ['ram_20ecc_20test_0',['RAM ECC test',['../stl_usage_memory_tests.html#autotoc_md36',1,'RAM ECC test'],['../stl_usage_memory_tests.html#autotoc_md37',1,'Runtime RAM ECC test']]],
+  ['range_20test_1',['Stack range test',['../stl_usage_memory_tests.html#autotoc_md30',1,'']]],
+  ['ref_5fcount_20and_20margin_5fcount_2',['Deriving ref_count and margin_count',['../stl_usage_advanced_control_and_accelerator.html#autotoc_md127',1,'']]],
+  ['reference_3',['Sub-test Reference',['../group__group__ipc__ppca.html#group_ipc_ppca_subtests',1,'']]],
+  ['reference_20coverage_4',['Topology and reference coverage',['../stl_usage_analog_and_mixed_signal.html#autotoc_md93',1,'']]],
+  ['register_20test_5',['FPU register test',['../stl_usage_getting_started.html#autotoc_md22',1,'']]],
+  ['registers_20test_6',['Startup Configuration Registers test',['../stl_usage_getting_started.html#autotoc_md19',1,'']]],
+  ['release_20notes_20and_20changelog_7',['Release Notes and Changelog',['../index.html#autotoc_md12',1,'']]],
+  ['required_20external_20stimulus_8',['Required external stimulus',['../group__group__atop__afe.html#group_atop_afe_stimulus',1,'']]],
+  ['requirement_9',['Linker script requirement',['../stl_usage_memory_tests.html#autotoc_md32',1,'']]],
+  ['requirement_20for_20selftest_5fpc_10',['Linker script requirement for &lt;span class=&quot;tt&quot;&gt;SelfTest_PC&lt;/span&gt;',['../stl_usage_getting_started.html#autotoc_md17',1,'']]],
+  ['resource_20ownership_11',['Device Configurator setup and resource ownership',['../stl_usage_analog_and_mixed_signal.html#autotoc_md99',1,'']]],
+  ['resource_20ownership_20and_20api_20sequence_12',['Resource ownership and API sequence',['../stl_usage_analog_and_mixed_signal.html#autotoc_md79',1,'Resource ownership and API sequence'],['../stl_usage_analog_and_mixed_signal.html#autotoc_md88',1,'Resource ownership and API sequence']]],
+  ['resource_20ownership_20and_20restoration_13',['Resource ownership and restoration',['../stl_usage_analog_and_mixed_signal.html#autotoc_md84',1,'Resource ownership and restoration'],['../stl_usage_advanced_control_and_accelerator.html#autotoc_md103',1,'Resource ownership and restoration'],['../stl_usage_advanced_control_and_accelerator.html#autotoc_md107',1,'Resource ownership and restoration']]],
+  ['resources_14',['Application-owned resources',['../stl_usage_analog_and_mixed_signal.html#autotoc_md69',1,'']]],
+  ['resources_20and_20api_20sequence_15',['Application resources and API sequence',['../stl_usage_analog_and_mixed_signal.html#autotoc_md75',1,'']]],
+  ['resources_20and_20interrupt_20handler_16',['resources and interrupt handler',['../stl_usage_serial_and_fieldbus.html#autotoc_md50',1,'Application resources and interrupt handler'],['../stl_usage_serial_and_fieldbus.html#autotoc_md60',1,'Application resources and interrupt handler']]],
+  ['resources_20and_20interrupt_20handlers_17',['Application resources and interrupt handlers',['../stl_usage_serial_and_fieldbus.html#autotoc_md45',1,'']]],
+  ['restoration_18',['restoration',['../stl_usage_analog_and_mixed_signal.html#autotoc_md84',1,'Resource ownership and restoration'],['../stl_usage_advanced_control_and_accelerator.html#autotoc_md103',1,'Resource ownership and restoration'],['../stl_usage_advanced_control_and_accelerator.html#autotoc_md107',1,'Resource ownership and restoration']]],
+  ['restoration_20behavior_19',['Restoration behavior',['../stl_usage_advanced_control_and_accelerator.html#autotoc_md114',1,'']]],
+  ['routines_20',['3. Call self-test routines',['../index.html#autotoc_md7',1,'']]],
+  ['routing_20pattern_21',['routing pattern',['../stl_usage_serial_and_fieldbus.html#autotoc_md49',1,'Smart I/O routing pattern'],['../stl_usage_serial_and_fieldbus.html#autotoc_md53',1,'Smart I/O routing pattern']]],
+  ['runtime_20flash_20ecc_20test_22',['Runtime Flash ECC test',['../stl_usage_memory_tests.html#autotoc_md35',1,'']]],
+  ['runtime_20ram_20ecc_20test_23',['Runtime RAM ECC test',['../stl_usage_memory_tests.html#autotoc_md37',1,'']]]
+];
