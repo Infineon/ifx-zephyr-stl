@@ -9,8 +9,8 @@ Enable ``CONFIG_POST``, ``CONFIG_POST_VENDOR_MTB_STL``, individual options in
 ``Kconfig``, and the required drivers and devicetree nodes. Test options alone
 do not supply wiring, reserve hardware or provide recovery.
 
-Vendor sources are compiled from the sibling ``../mtb-stl/`` Git checkout,
-fetched explicitly by ``../update_assets.py`` rather than by west.
+Vendor sources are compiled from the sibling ``../mtb-stl/`` directory,
+included unchanged in this repository and fetched with it by west.
 Compatibility headers, public APIs, linker scripts and wrappers are compiled
 from this directory. Upstream sources are not overwritten or patched.
 
@@ -19,6 +19,31 @@ configurations for ``cy8cproto_041tp`` and ``kit_psc3m5_evk``. The comparator
 and DAC samples target PSC3M5 only. Links assume the standard west workspace
 layout.
 These examples do not establish qualification on other devices.
+
+POST framework integration
+**************************
+
+This module supplies ``CONFIG_POST``, the ``<zephyr/post/post.h>`` and
+``<zephyr/post/post_vendor.h>`` headers, boot initialization, runtime APIs,
+shell commands and userspace syscall generation. It also registers the
+``infineon,mtb-stl`` binding through its devicetree root. Applications do not
+need additional include paths, linker scripts or binding paths.
+
+Initialization-level execution is internal to the framework's boot hooks,
+not exposed as an application API for repeating boot tests.
+
+Enable ``CONFIG_POST=y`` to use the framework with application-defined tests.
+The framework does not compile vendor sources when
+``CONFIG_POST_VENDOR_MTB_STL`` is disabled. Enable that option to use the
+bundled Infineon test wrappers and vendor sources. With ``CONFIG_POST=n``, neither
+the framework nor the wrappers are compiled.
+
+Use exactly one provider of the POST framework, public headers, linker section
+and ``infineon,mtb-stl`` binding. Zephyr supplies the board, SoC, HAL and
+peripheral-driver support required by the Infineon tests.
+I2C and classic SAR tests require ``zephyr,deferred-init`` on their devices.
+Their normal Zephyr drivers start only after the vendor test and cleanup
+succeed. See the resource contracts below before enabling dependent devices.
 
 SysInt build selection
 **********************
