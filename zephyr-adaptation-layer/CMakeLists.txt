@@ -9,8 +9,9 @@ set(MTB_STL_BASE ${CMAKE_CURRENT_SOURCE_DIR}/../mtb-stl)
 
 if(NOT EXISTS "${MTB_STL_BASE}/stl/cpu/SelfTest_CPU.c")
   message(FATAL_ERROR
-    "MTB-STL is missing. Run python "
-    "${CMAKE_CURRENT_SOURCE_DIR}/../update_assets.py to fetch the pinned vendor release.")
+    "Bundled MTB-STL assets are missing. Restore mtb-stl/ from the selected "
+    "ifx-zephyr-stl revision. Maintainers: see "
+    "${CMAKE_CURRENT_SOURCE_DIR}/../scripts/README.md for release import instructions.")
 endif()
 
 zephyr_library()
