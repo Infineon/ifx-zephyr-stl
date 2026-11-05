@@ -226,10 +226,14 @@ config POST_MTB_STL_ANALOG
 
 config POST_MTB_STL_COMPARATOR
 	bool "MTB-STL Comparator Test"
-	depends on SOC_FAMILY_INFINEON_CAT1
+	depends on SOC_DIE_PSC3M5 || SOC_DIE_PSC3M6
+	depends on GPIO && COMPARATOR
 	select USE_INFINEON_LPCOMP
 	help
 	  Enable MTB-STL Comparator (LPCOMP) self test.
+	  Check both LOW and HIGH in one boot using LPCOMP.
+	  Configure the channel, input GPIOs and stimulus GPIOs in the
+	  comparator_test devicetree node and wire the resistor divider.
 
 config POST_MTB_STL_DAC
 	bool "MTB-STL DAC Test"
@@ -274,16 +278,6 @@ config POST_ADC_REF_VOLTAGE2
 	help
 	  Select two thirds instead of one third for external-input ADC tests.
 	  PSC3M5 and PSC3M6 always check both internally generated levels.
-
-config POST_COMP_EXPECT_HIGH
-	bool "MTB-STL comparator expects high output"
-	default y
-	depends on POST_MTB_STL_COMPARATOR
-	help
-	  When enabled the comparator self-test expects a high output
-	  (positive input voltage higher than the negative input).
-	  When disabled it expects a low output (positive input lower
-	  than the negative input).
 
 endmenu
 

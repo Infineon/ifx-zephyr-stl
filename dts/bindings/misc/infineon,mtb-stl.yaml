@@ -414,6 +414,29 @@ child-binding:
       type: int
       description: SAR mux switch hardware control mask
 
+    # LPCOMP test with an external GPIO-driven divider
+    comparator:
+      type: phandle
+      description: |
+        LPCOMP channel under test, required in comparator_test.
+        Use direct GPIO inputs/output, normal power and disabled interrupts.
+
+    input-gpios:
+      type: phandle-array
+      description: |
+        Two exclusive input GPIOs, positive then negative, with zero flags.
+        Required in comparator_test; the wrapper configures them as analog
+        high-Z. These must match the selected LPCOMP channel's dedicated
+        input pins. This property does not route arbitrary GPIOs to LPCOMP.
+
+    stimulus-gpios:
+      type: phandle-array
+      description: |
+        Two exclusive active-high push-pull GPIO outputs without pulls,
+        required in comparator_test whenever the LPCOMP test is enabled.
+        Index 0 drives the divider end nearest the positive input; index 1
+        drives the end nearest the negative input. All four GPIOs must differ.
+
     # DAC test (HPPASS CSG DAC -> SAR ADC internal loopback)
     csg:
       type: phandle

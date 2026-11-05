@@ -12,7 +12,8 @@
 
 #ifdef CONFIG_POST_MTB_STL_COMPARATOR
 #include "SelfTest_Analog.h"
-#define COMP_TEST_NODE DT_NODELABEL(lpcomp0_0)
+#define COMP_TEST_CONFIG_NODE DT_NODELABEL(comparator_test)
+#define COMP_TEST_NODE DT_PHANDLE(COMP_TEST_CONFIG_NODE, comparator)
 #endif
 
 #endif

@@ -106,23 +106,55 @@ Comparator
 **********
 
 ``CONFIG_POST_MTB_STL_COMPARATOR`` registers ``mtb_stl_comparator`` and uses
-the ready ``lpcomp0_0`` device. The PSC3M5 overlay selects LPCOMP0 channel 0,
-positive input P8.0 and negative input P8.1.
+the channel selected by ``comparator_test`` / ``comparator``. This tests
+LPCOMP, not the HPPASS CSG comparator. The PSC3M5 and PSC3M6 samples select
+``lpcomp0_0`` with positive input P8.0 and negative input P8.1.
 
-``CONFIG_POST_COMP_EXPECT_HIGH=y`` expects positive above negative; disabling
-it expects the opposite. Supply stable inputs within the specified
-common-mode range. An unready device or wrong output produces FAIL.
+Two-state GPIO stimulus
+======================
 
-The current vendor call only reads and compares the output. It does not
-switch inputs, sweep voltage, or verify both HIGH and LOW in one invocation.
-A stuck output matching the configured expectation can pass. Testing the
-opposite state requires a separate stimulus/expectation and run; automatic
-AMUX input swapping is not implemented.
+Enabling ``CONFIG_POST_MTB_STL_COMPARATOR`` always runs the two-state test.
+It requires GPIO and comparator driver support on PSC3M5 or PSC3M6.
+The ``comparator_test`` node must specify the ``comparator`` phandle, two
+``input-gpios`` (positive then negative), and two ``stimulus-gpios`` endpoints A/B.
+Every GPIO controller and pin is read from this configuration; the wrapper
+does not fix a GPIO port or comparator channel.
+Three equal 10-kohm resistors
+connect A -- R -- V+ -- R -- V- -- R -- B. The samples use P8.2/P8.3 as A/B;
+see the sample README for board connector locations.
 
-The wrapper reads the comparator without reconfiguring it. Remove test
-stimulus or restore application wiring/routing as required before normal use;
-do not disturb a
-live comparator client while applying test voltages.
+The wrapper configures the selected input GPIOs as analog high-Z, then drives A/B LOW/HIGH
+and HIGH/LOW. After 1 ms settling per polarity, it calls the unchanged
+vendor ``SelfTests_Comparator()`` with the predetermined LOW and HIGH
+expectations respectively. Both must match in the same invocation for PASS;
+a constant HIGH or LOW output cannot pass. The expected values are not
+derived from the observed output. There is no single-state test or
+separate GPIO-stimulus enable option.
+
+This uses dedicated GPIO inputs, normal power, direct output, and disabled
+comparator interrupts, checked using the named devicetree enum values.
+The input GPIOs must describe the selected channel's physical positive and
+negative pads; devicetree does not create new analog connections. On these
+devices channel 0 uses P8.0/P8.1 and channel 1 uses P8.2/P8.3.
+Stimulus outputs may use other available GPIOs; all four pins must be distinct.
+The wrapper does not switch AMUX routing or depend on the
+previously unvalidated GPIO-to-AMUX path. A wrong output or unready comparator
+produces FAIL; GPIO readiness, configuration, write, or release errors
+produce ERROR. Both count as failures.
+
+Reserve the comparator and all four pins exclusively for boot POST. Do not
+connect divider endpoints to fixed supply rails or another driver. No
+concurrent comparator, GPIO, trace, or peripheral client may use these pins;
+the samples disable LPCOMP channel 1, whose inputs share P8.2/P8.3.
+After setup starts, cleanup attempts to disconnect both stimulus outputs on
+every exit. It continues to release the second even if releasing the first
+fails. The inputs remain analog high-Z. Previous pin configuration is not
+saved or restored; reconfigure application resources before reuse, and
+correct any release failure and reset before normal operation.
+
+The resistor network needs hardware validation on each board. PASS is a
+two-state functional check, not proof of open-wire detection, threshold
+accuracy, hysteresis or timing. Floating inputs have undefined behavior.
 
 DAC internal loopback
 **********************
