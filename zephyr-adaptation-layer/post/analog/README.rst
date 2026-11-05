@@ -18,24 +18,30 @@ ADC
 
 ``CONFIG_POST_MTB_STL_ANALOG`` registers ``mtb_stl_analog``.
 Its contract depends on the hardware path; the PSoC4 SAR handoff below
-does not apply to the PSC3M5 HPPASS driver.
+does not apply to the PSC3M5/PSC3M6 HPPASS driver.
 
-PSC3M5 internal two-point check
-================================
+PSC3M5 and PSC3M6 internal two-point check
+=========================================
 
-The MCPASS v1 path requires a ready ADC and CSG device, 12-bit ADC channel 13,
-internal reference, gain 1, and single-ended input. The ``analog_test`` node
+The MCPASS v1 (PSC3M5) and v3 (PSC3M6) paths require ready ADC and CSG devices,
+12-bit ADC channel 13 on PSC3M5 or channel 17 on PSC3M6,
+internal reference, gain 1, and single-ended input. MUX0 selects input 1
+on PSC3M5 and input 5 on PSC3M6 for CSG DAC observability. The ``analog_test`` node
 selects the CSG and DAC slice; ``zephyr,user`` supplies the ADC spec.
-The sample uses CSG0 slice 0, SAR group 0, and firmware triggers 0 and 1.
+The samples use CSG0 slice 0, SAR group 0, and firmware triggers 0 and 1.
+Enable the matching CSG DAC child: the HPPASS drivers derive slice enable
+and, on PSC3M6, group power from enabled children. The ADC node must set
+``ref-internal-source`` to select VDDA. PSC3M6 uses the 10-bit CSG DAC,
+not either standalone 12-bit R2R DAC.
 No external source or jumper is required.
 
-After a driver channel setup and prime read, the wrapper routes the DAC
+After driver channel setup and a prime read, the wrapper routes the DAC
 internally to the ADC and checks DAC codes 341 and 682 against ADC counts
 1365 and 2730. Both points must pass. The tolerance
 ``CONFIG_POST_MTB_STL_HPPASS_ADC_ACCURACY`` defaults to +/-100 counts
 (range 0 to 682). These are ratio checks using the configured reference,
 not independent absolute-voltage or reference-accuracy measurements.
-``CONFIG_POST_ADC_REF_VOLTAGE2`` does not select a single point on PSC3M5.
+``CONFIG_POST_ADC_REF_VOLTAGE2`` does not select a single point on either board.
 
 Device/setup/prime-read errors, stimulus timeout, comparison failure, or
 disconnect failure produce FAIL. After acquiring the internal route, the
@@ -91,10 +97,10 @@ not taken over. Correct failures and reset rather than calling
 Other MCPASS versions
 ======================
 
-The non-v1 MCPASS path primes the configured ADC and checks one expected
+MCPASS platforms other than v1 and v3 prime the configured ADC and check one expected
 count selected by ``CONFIG_POST_ADC_REF_VOLTAGE2``. It does not generate the
-PSC3M5 two-point stimulus. Validate that platform's routing, stimulus, and
-driver contract separately; the shipped PSC3M5 sample is not proof of support.
+two-point stimulus. Validate that platform's routing, stimulus, and
+driver contract separately; the shipped samples are not proof of support.
 
 Comparator
 **********

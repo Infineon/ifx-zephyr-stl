@@ -26,7 +26,7 @@
 
 static const struct adc_dt_spec adc_stl_spec = ADC_DT_SPEC_GET(DT_PATH(zephyr_user));
 
-#if CY_IP_MXS40MCPASS_VERSION == 1U
+#if CY_IP_MXS40MCPASS_VERSION == 1U || CY_IP_MXS40MCPASS_VERSION == 3U
 
 #include <infineon_hppass_csg.h>
 
@@ -132,11 +132,14 @@ static enum post_result mtb_stl_analog_wrapper(const struct post_context *ctx)
 		return POST_RESULT_FAIL;
 	}
 
-#if CY_IP_MXS40MCPASS_VERSION == 1U
-	if (adc_stl_spec.channel_id != 13U || adc_stl_spec.resolution != 12U ||
+#if CY_IP_MXS40MCPASS_VERSION == 1U || CY_IP_MXS40MCPASS_VERSION == 3U
+	const uint8_t expected_channel = CY_IP_MXS40MCPASS_VERSION == 3U ? 17U : 13U;
+
+	if (adc_stl_spec.channel_id != expected_channel || adc_stl_spec.resolution != 12U ||
 	    adc_stl_spec.channel_cfg.reference != ADC_REF_INTERNAL ||
 	    adc_stl_spec.channel_cfg.gain != ADC_GAIN_1 || adc_stl_spec.channel_cfg.differential) {
-		LOG_ERR("Internal ADC test needs 12-bit channel 13, internal reference, gain 1");
+		LOG_ERR("Internal ADC test needs 12-bit channel %u, internal reference, gain 1",
+			expected_channel);
 		return POST_RESULT_FAIL;
 	}
 #endif
@@ -164,7 +167,7 @@ static enum post_result mtb_stl_analog_wrapper(const struct post_context *ctx)
 		return POST_RESULT_FAIL;
 	}
 
-#if CY_IP_MXS40MCPASS_VERSION == 1U
+#if CY_IP_MXS40MCPASS_VERSION == 1U || CY_IP_MXS40MCPASS_VERSION == 3U
 	return mtb_stl_adc_internal_check();
 #else
 	if (SelfTests_ADC_TrigIn(ADC_STL_GROUP, adc_stl_spec.channel_id, ADC_STL_EXPECTED,

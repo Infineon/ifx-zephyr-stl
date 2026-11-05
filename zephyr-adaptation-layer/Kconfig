@@ -213,11 +213,13 @@ config POST_MTB_STL_ANALOG
 	depends on SOC_FAMILY_INFINEON_PSOC4 || SOC_FAMILY_INFINEON_CAT1
 	depends on ADC
 	depends on !DT_HAS_INFINEON_SAR_ADC_ENABLED || (ADC_INFINEON_SAR && PINCTRL)
-	depends on !SOC_DIE_PSC3M5 || MFD_INFINEON_HPPASS_CSG
+	depends on !(SOC_DIE_PSC3M5 || SOC_DIE_PSC3M6) || MFD_INFINEON_HPPASS_CSG
 	select USE_INFINEON_ADC
 	help
-	  Enable MTB-STL ADC tests. PSC3M5 uses a dedicated CSG DAC slice and
-	  internal SAR channel 13 to check two voltage points without wiring.
+	  Enable MTB-STL ADC tests. PSC3M5 and PSC3M6 use a dedicated CSG DAC slice and
+	  internal SAR channel 13 (PSC3M5) or 17 (PSC3M6) to check two voltage
+	  points without wiring.
+	  Enable the selected CSG DAC child so the HPPASS driver powers the slice.
 	  Classic SAR requires its ADC driver, pinctrl, and zephyr,deferred-init.
 	  It initializes the normal ADC driver only after PASS and successful
 	  test cleanup.
@@ -271,7 +273,7 @@ config POST_ADC_REF_VOLTAGE2
 	depends on POST_MTB_STL_ANALOG
 	help
 	  Select two thirds instead of one third for external-input ADC tests.
-	  PSC3M5 always checks both internally generated levels.
+	  PSC3M5 and PSC3M6 always check both internally generated levels.
 
 config POST_COMP_EXPECT_HIGH
 	bool "MTB-STL comparator expects high output"

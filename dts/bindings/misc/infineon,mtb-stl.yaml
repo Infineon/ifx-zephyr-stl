@@ -419,11 +419,13 @@ child-binding:
       type: phandle
       description: |
         Reference to the HPPASS CSG node that owns the DAC slice used by
-        the DAC test or the MCPASS v1 internal ADC stimulus.
+        the DAC test or the PSC3M5/PSC3M6 internal ADC stimulus.
         Used to route the DAC output to the SAR AROUTE observability tap.
 
     dac-slice:
       type: int
       description: |
-        CSG DAC slice index (0-4) driven by the DAC self-test or used as
-        the MCPASS v1 internal ADC stimulus.
+        CSG DAC slice index driven by the DAC self-test or used as the
+        internal ADC stimulus: 0-4 on PSC3M5, 0-8 on PSC3M6.
+        Enable the matching DAC child of the selected CSG node so the
+        HPPASS driver powers the slice before the ADC test.
