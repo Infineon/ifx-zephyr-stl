@@ -10,16 +10,14 @@
 
 #include "cy_sysint.h"
 
-#define MTB_STL_MAX_IRQS 100
-
-static cy_israddress sysint_isr_table[MTB_STL_MAX_IRQS];
+static cy_israddress sysint_isr_table[CONFIG_NUM_IRQS];
 
 /* Zephyr dispatcher */
 static void sysint_dispatcher(const void *arg)
 {
 	IRQn_Type irq = (IRQn_Type)(uintptr_t)arg;
 
-	if ((irq < MTB_STL_MAX_IRQS) && sysint_isr_table[irq]) {
+	if ((irq < CONFIG_NUM_IRQS) && sysint_isr_table[irq]) {
 		sysint_isr_table[irq]();   /* Calls static vendor ISR */
 	}
 }
@@ -37,7 +35,7 @@ cy_en_sysint_status_t Cy_SysInt_Init(const cy_stc_sysint_t *config, cy_israddres
 	irq = (IRQn_Type)(config->intrSrc);
 	#endif
 
-	if (irq >= MTB_STL_MAX_IRQS) {
+	if (irq >= CONFIG_NUM_IRQS) {
 		return CY_SYSINT_BAD_PARAM;
 	}
 

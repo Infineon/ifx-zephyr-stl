@@ -48,16 +48,22 @@ succeed. See the resource contracts below before enabling dependent devices.
 SysInt build selection
 **********************
 
-On PSoC4/CAT2, enabling ``CONFIG_POST_VENDOR_MTB_STL`` replaces the PDL
-``cy_sysint.c`` with this module's ``cy_sysint_zephyr.c``. The module removes
-the exact PDL source from the HAL target after all modules are configured;
+Enabling ``CONFIG_POST_VENDOR_MTB_STL`` replaces the PSoC4/CAT2 PDL
+``cy_sysint.c`` or PSC3M6 PDL ``cy_sysint_v2.c`` with this module's
+``cy_sysint_zephyr.c``. The module removes the exact PDL source from the
+HAL target after all modules are configured;
 neither Zephyr's HAL build files nor vendor sources need POST-specific edits.
 An unexpected HAL target/source layout causes a configuration error.
 
 This is build-time selection for the whole firmware, not a runtime switch
 around each self-test. Without MTB-STL enabled, including builds using only
-``CONFIG_POST``, the normal CAT2 PDL source is used. The CAT2 exclusion does
-not apply to other SoC families.
+``CONFIG_POST``, the normal PDL source is used. This exclusion applies only
+to PSoC4/CAT2 and PSC3M6.
+
+The replacement provides only ``Cy_SysInt_Init()``, with an ISR table sized
+to ``CONFIG_NUM_IRQS``. It does not provide other PDL SysInt APIs, including
+``Cy_SysInt_SetVector()`` used by the PSC3M6 PDL SysTick implementation.
+Firmware that calls these missing APIs will require an implementation to link.
 
 Test documentation
 ******************

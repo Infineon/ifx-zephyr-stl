@@ -105,18 +105,23 @@ zephyr_library_sources_ifdef(CONFIG_POST_MTB_STL_COMPARATOR post/analog/comparat
 zephyr_library_sources_ifdef(CONFIG_POST_MTB_STL_DAC post/analog/dac_test.c)
 zephyr_library_sources(cy_sysint_zephyr.c)
 
-if(CONFIG_SOC_FAMILY_INFINEON_PSOC4)
-  function(mtb_stl_exclude_cat2_sysint)
+if(CONFIG_SOC_FAMILY_INFINEON_PSOC4 OR CONFIG_SOC_DIE_PSC3M6)
+  function(mtb_stl_exclude_pdl_sysint)
     if(NOT TARGET modules_hal_infineon)
       message(FATAL_ERROR "MTB-STL SysInt replacement requires the modules_hal_infineon target.")
     endif()
 
-    set(sysint_source
-      "${ZEPHYR_HAL_INFINEON_MODULE_DIR}/mtb-pdl-cat2/drivers/source/cy_sysint.c")
+    if(CONFIG_SOC_FAMILY_INFINEON_PSOC4)
+      set(sysint_source
+        "${ZEPHYR_HAL_INFINEON_MODULE_DIR}/mtb-pdl-cat2/drivers/source/cy_sysint.c")
+    else()
+      set(sysint_source
+        "${ZEPHYR_HAL_INFINEON_MODULE_DIR}/mtb-dsl-psc3m6/pdl/drivers/source/cy_sysint_v2.c")
+    endif()
     get_target_property(hal_sources modules_hal_infineon SOURCES)
     if(NOT sysint_source IN_LIST hal_sources)
       message(FATAL_ERROR
-        "MTB-STL cannot replace CAT2 SysInt: ${sysint_source} is not in modules_hal_infineon.")
+        "MTB-STL cannot replace PDL SysInt: ${sysint_source} is not in modules_hal_infineon.")
     endif()
 
     list(REMOVE_ITEM hal_sources "${sysint_source}")
@@ -124,7 +129,7 @@ if(CONFIG_SOC_FAMILY_INFINEON_PSOC4)
   endfunction()
 
   # Wait for all modules so source selection does not depend on their ordering.
-  cmake_language(DEFER DIRECTORY "${ZEPHYR_BASE}" CALL mtb_stl_exclude_cat2_sysint)
+  cmake_language(DEFER DIRECTORY "${ZEPHYR_BASE}" CALL mtb_stl_exclude_pdl_sysint)
 endif()
 
 zephyr_library_sources_ifdef(CONFIG_POST_MTB_STL_SHARED
