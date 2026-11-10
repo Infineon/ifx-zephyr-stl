@@ -159,6 +159,9 @@ accuracy, hysteresis or timing. Floating inputs have undefined behavior.
 DAC internal loopback
 **********************
 
+PSC3M5 CSG DAC
+=============
+
 ``CONFIG_POST_MTB_STL_DAC`` registers ``mtb_stl_dac``. The PSC3M5 sample uses
 ADC/DAC drivers and CSG0 DAC slice 0 routed internally to ADC0 channel 13,
 SAR group 0, firmware trigger 0 for ADC, and trigger 1 for DAC.
@@ -180,3 +183,43 @@ test route, and restore ADC/DAC/trigger configuration before other clients
 use it. There is no automatic caller-rejection mechanism for this wrapper.
 The global POST polling timeout is not an overall deadline for the vendor
 DAC routine, which also contains a SAR-busy wait without a wrapper deadline.
+
+PSC3M6 standalone R2R DACs
+=========================
+
+On MCPASS v3, ``CONFIG_POST_MTB_STL_DAC`` checks standalone 12-bit DAC0 and
+DAC1, not the CSG DACs. Each DAC is tested at codes 1365 and 2730 against
+matching SAR results, with +/-100 counts tolerance. Internal readback uses
+AN_A5 / SAR channel 5 for DAC0 and AN_B5 / channel 18 for DAC1. No jumper is
+required; keep output pads unloaded and free of external drivers.
+Validate on target hardware.
+
+Set ``dacs = <&dac0 &dac1>`` in ``dac_test`` and ``zephyr,deferred-init`` on
+the HPPASS parent and both DACs. Disable all other HPPASS children, including
+SAR and CSG, and use the board's default 180 MHz clock setup. The unchanged
+vendor routine owns and resets HPPASS, so other clients/tests cannot share
+it during POST. The normal ADC driver is not needed.
+
+The wrapper runs at POST_KERNEL before MFD startup and rejects ready
+drivers, enabled HPPASS IRQs, or active hardware. After every vendor call,
+including failure, it clears TR0/TR1 levels, waits up to 1 ms for idle,
+disables both DACs, deinitializes HPPASS, clears pending IRQs, and verifies
+shutdown. Cleanup failure returns ERROR and blocks handoff; busy hardware
+is not forcibly reset. Reset before reuse after a cleanup error. Vendor
+failure returns FAIL after successful cleanup. The timeout cannot interrupt
+a vendor call that does not return.
+
+The vendor configuration uses firmware LEVEL triggers for SAR despite
+PSC3M6 documenting them as CSG-only. The wrapper releases these levels
+before waiting for idle; it does not correct or validate the vendor's
+measurement configuration. This limitation remains open.
+
+All four checks and cleanup must pass before initializing the HPPASS parent,
+then DAC0/DAC1. Applications must check POST status and device readiness,
+and call ``dac_channel_setup()`` before output use. Handoff errors return
+ERROR without rolling back initialized devices. Previous configurations
+are not restored, and runtime reruns are prohibited.
+
+This test covers the combined standalone DAC/reference/SAR path, not
+independent DAC calibration. The separate ADC POST exercises one CSG DAC
+slice as stimulus; it is not a dedicated PSC3M6 CSG DAC self-test.

@@ -237,11 +237,18 @@ config POST_MTB_STL_COMPARATOR
 
 config POST_MTB_STL_DAC
 	bool "MTB-STL DAC Test"
-	depends on SOC_FAMILY_INFINEON_CAT1
+	depends on SOC_DIE_PSC3M5 || SOC_DIE_PSC3M6
+	depends on DAC
+	depends on !SOC_DIE_PSC3M5 || (ADC && MFD_INFINEON_HPPASS_CSG)
+	depends on !SOC_DIE_PSC3M6 || (DAC_INFINEON_HPPASS && MFD_INFINEON_HPPASS && !SMP)
 	select USE_INFINEON_ADC
 	help
-	  Enable MTB-STL DAC self test (internal DAC to SAR ADC loopback).
-	  Requires CONFIG_ADC and CONFIG_DAC for the HPPASS SAR/CSG drivers.
+	  PSC3M5 checks a CSG DAC slice through the SAR ADC.
+	  PSC3M6 checks both standalone 12-bit DACs before driver initialization.
+	  Its HPPASS parent and DAC drivers require zephyr,deferred-init;
+	  all other HPPASS children must be disabled. Only PASS and cleanup
+	  allow handoff to the parent and DAC drivers. Reserve HPPASS and
+	  both output pins exclusively until POST and handoff succeed.
 
 # Test tuning parameters
 menu "MTB-STL test tuning"
