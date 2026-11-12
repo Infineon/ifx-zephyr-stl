@@ -27,7 +27,7 @@ save automatically.
 permission. It compares the vendor-selected registers against a persistent
 reference without writing flash. A match reports PASS, a mismatch reports
 FAIL, and blank storage or an unavailable operation reports ERROR. None of
-these outcomes triggers a save. Both sample boards enable verification and
+these outcomes triggers a save. All three core sample boards enable verification and
 the explicit provisioning API/shell command by default; they never save
 automatically. The module's Kconfig default for provisioning remains off.
 

@@ -19,8 +19,7 @@ static enum post_result mtb_stl_wdt_wrapper(const struct post_context *ctx)
 	ARG_UNUSED(ctx);
 	uint8_t res = SelfTest_WDT();
 
-	/* Disable WDT unconditionally: on the pass path it fired (still
-	 * enabled after reset); on the fail path it was never armed. */
+	/* A timeout failure may also leave WDT running. */
 	Cy_WDT_ClearInterrupt();
 	Cy_WDT_Disable();
 

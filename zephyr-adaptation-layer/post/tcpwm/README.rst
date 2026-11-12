@@ -41,7 +41,8 @@ LOW/HIGH counts; its accepted ratio is strictly between 1.875 and 2.125.
 
 * PSoC4/M0S8 reads a physical GPIO input. The sample requires a jumper from
   P2.2 output to P2.3 input.
-* PSC3M5/MXTCPWM v2 reads internal line-output status. The wrapper selects the
+* PSC3M5/MXTCPWM v2 and PSC3M6/MXTCPWM v3 read internal line-output status.
+  The wrapper selects the
   PWM comparator as the line source. No feedback jumper is required; the
   configured P4.2 output can toggle, but P6.4 is not sampled by this path.
   PASS does not validate external pin continuity.

@@ -7,9 +7,7 @@
 
 /**
  * @file
- * @brief MTB-STL POST integration
- *
- * Wraps Infineon MTB-STL self-test functions for the Zephyr POST framework.
+ * @brief Shared logging for the MTB-STL POST wrappers
  */
 
 #include <zephyr/logging/log.h>

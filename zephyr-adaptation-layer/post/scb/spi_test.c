@@ -79,7 +79,6 @@ static enum post_result mtb_stl_spi_loopback_wrapper(const struct post_context *
 
 	int64_t start = k_uptime_get();
 
-	/* connect the p1.5 and p1.6 with the jumpers */
 	while (ret == PASS_STILL_TESTING_STATUS) {
 		ret = SelfTest_SPI_SCB(spi_base);
 		if (ret == PASS_STILL_TESTING_STATUS &&

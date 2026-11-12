@@ -8,8 +8,9 @@ Analog POST tests
 #################
 
 See the `module README <../../README.rst>`_ for common ownership and result
-rules. All analog wrappers run at ``APPLICATION``, priority 50, without
-runtime permission. ADC and DAC can share ADC0, CSG0, routing, and trigger
+rules. ADC, comparator, and PSC3M5 DAC wrappers run at ``APPLICATION``,
+priority 50. The PSC3M6 DAC wrapper runs at ``POST_KERNEL``, priority 50.
+None has runtime permission. ADC and DAC can share ADC0, CSG0, routing, and trigger
 resources: do not combine their overlays or run concurrent clients without
 explicit resource coordination.
 

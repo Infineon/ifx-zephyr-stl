@@ -73,18 +73,16 @@ static enum post_result mtb_stl_pwm_wrapper(const struct post_context *ctx)
 	}
 
 #if defined(CY_IP_MXTCPWM) && (CY_IP_MXTCPWM_VERSION >= 2U)
-	/* On MXTCPWM v2 the line-output source defaults to CONSTANT_0; route it
-	 * to the PWM comparator so SelfTest_PWM() can observe the toggling line
-	 * via the STATUS register (no external pin/jumper on v2). */
+	/* Select the PWM comparator for internal line-status feedback. */
 	Cy_TCPWM_PWM_Configure_LineSelect(base, cnt_num, CY_TCPWM_OUTPUT_PWM_SIGNAL,
 					  CY_TCPWM_OUTPUT_INVERTED_PWM_SIGNAL);
 #endif
 
 	/*
 	 * Run the vendor PWM self-test. On v1 (PSoC4/M0S8) it reads the PWM
-	 * output back through the physical pin, so a loopback jumper between
-	 * p2.2 and p2.3 is required; on v2 (PSC3) it reads the internal
-	 * line-out status register and ignores the pin/base arguments.
+	 * output through a jumper to the configured GPIO input. On MXTCPWM v2
+	 * and later (PSC3M5/PSC3M6), it reads internal line-output status and
+	 * ignores the pin/base arguments; no feedback jumper is required.
 	 */
 	result = SelfTest_PWM((GPIO_PRT_Type *)GPIO_CTRL_BASE_IN, pwm_in_spec.pin);
 

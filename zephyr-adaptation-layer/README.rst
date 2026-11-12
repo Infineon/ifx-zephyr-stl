@@ -15,8 +15,10 @@ Compatibility headers, public APIs, linker scripts and wrappers are compiled
 from this directory. Upstream sources are not overwritten or patched.
 
 The `SDK samples <../../../../ifx-zephyr-sdk/samples/post>`_ provide board
-configurations for ``cy8cproto_041tp`` and ``kit_psc3m5_evk``. The comparator
-and DAC samples target PSC3M5 only. Links assume the standard west workspace
+configurations for ``cy8cproto_041tp``, ``kit_psc3m5_evk``, and
+``kit_psc3m6_eval``. The comparator and DAC samples target PSC3M5 and PSC3M6;
+the other six samples provide configurations for all three boards.
+Links assume the standard west workspace
 layout.
 These examples do not establish qualification on other devices.
 

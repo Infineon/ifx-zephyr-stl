@@ -83,8 +83,6 @@ static enum post_result mtb_stl_communication_wrapper(const struct post_context 
 
 	cnt_base = (TCPWM_Type *)(DT_REG_ADDR(DT_PARENT(DT_PARENT(COUNTER_COMM_TEST_NODE))));
 
-	/* Note: Connect p4.0 -> p2.5 and p4.1 -> p2.4 */
-
 	IRQ_CONNECT(irq_num_cnt, COUNTER_COMM_IRQ_PRIORITY, UartMesMaster_Timeout_ISR, NULL, 0);
 	irq_enable(irq_num_cnt);
 

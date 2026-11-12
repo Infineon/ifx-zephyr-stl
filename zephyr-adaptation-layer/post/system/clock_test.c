@@ -54,7 +54,7 @@ static enum post_result mtb_stl_clock_wrapper(const struct post_context *ctx)
 	IRQ_CONNECT(irq_num, COUNTER_CLK_IRQ_PRIORITY, SelfTest_Clock_ISR_TIMER, NULL, 0);
 	irq_enable(irq_num);
 
-	/* counter0_0 is dedicated to this test — no save/restore needed */
+	/* Reserve the selected counter for POST; its state is not restored. */
 	infineon_stl_stop_running_cnt(base, cnt_num);
 	infineon_stl_config_post_parameter(base, cnt_num, period, compare0, compare1);
 	clock_test_init(cnt_num, base);
