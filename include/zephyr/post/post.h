@@ -94,6 +94,8 @@ enum post_category {
 	POST_CAT_DAC = BIT(19),
 	/** User-defined tests */
 	POST_CAT_CUSTOM = BIT(20),
+	/** CAN and CAN FD tests */
+	POST_CAT_CAN = BIT(21),
 };
 
 /**
