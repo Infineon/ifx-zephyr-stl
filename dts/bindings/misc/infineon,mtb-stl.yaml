@@ -162,6 +162,30 @@ child-binding:
     i2c-slave-use-txfifo:
       type: boolean
 
+    # CAN FD test
+    canfd:
+      type: phandle
+      description: |
+        Infineon CAN FD channel under test. Requires zephyr,deferred-init;
+        POST initializes its driver only after PASS and successful cleanup.
+        Reserve the channel and its Message RAM window exclusively for POST.
+
+    canfd-nominal-bitrate:
+      type: array
+      description: |
+        Four raw PDL register values: prescaler, timeSegment1, timeSegment2,
+        syncJumpWidth. Each encodes the actual value minus one. Nominal
+        limits are 0..511, 1..255, 1..127, 0..127 respectively; syncJumpWidth
+        must not exceed either segment. Required when the CAN FD test is enabled.
+
+    canfd-data-bitrate:
+      type: array
+      description: |
+        Four raw PDL register values for the data phase, in the same order as
+        canfd-nominal-bitrate. Limits are 0..31, 0..31, 0..15, 0..15;
+        syncJumpWidth must not exceed either segment. Required when the
+        CAN FD test is enabled.
+
     # DMA test
     dma-channel:
       type: int
