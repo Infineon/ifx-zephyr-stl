@@ -16,8 +16,8 @@ from this directory. Upstream sources are not overwritten or patched.
 
 The `SDK samples <../../../../ifx-zephyr-sdk/samples/post>`_ provide board
 configurations for ``cy8cproto_041tp``, ``kit_psc3m5_evk``, and
-``kit_psc3m6_eval``. The comparator and DAC samples target PSC3M5 and PSC3M6;
-the other six samples provide configurations for all three boards.
+``kit_psc3m6_eval``. The comparator, DAC and CAN FD samples target PSC3M5
+and PSC3M6; the other six samples provide configurations for all three boards.
 Links assume the standard west workspace
 layout.
 These examples do not establish qualification on other devices.
@@ -43,7 +43,7 @@ the framework nor the wrappers are compiled.
 Use exactly one provider of the POST framework, public headers, linker section
 and ``infineon,mtb-stl`` binding. Zephyr supplies the board, SoC, HAL and
 peripheral-driver support required by the Infineon tests.
-I2C and classic SAR tests require ``zephyr,deferred-init`` on their devices.
+I2C, CAN FD and classic SAR tests require ``zephyr,deferred-init`` on their devices.
 Their normal Zephyr drivers start only after the vendor test and cleanup
 succeed. See the resource contracts below before enabling dependent devices.
 
@@ -76,6 +76,7 @@ Test documentation
 * `GPIO <post/gpio/README.rst>`_: selected-pin pull-up/pull-down checks.
 * `TCPWM <post/tcpwm/README.rst>`_: counter, PWM duty cycle, software gate/kill.
 * `SCB <post/scb/README.rst>`_: I2C, SPI, UART loopback and communication.
+* `CAN FD <post/canfd/README.rst>`_: boot-only internal loopback and driver handoff.
 * `Analog <post/analog/README.rst>`_: ADC, comparator and DAC.
 
 Execution and results
@@ -113,7 +114,7 @@ to restoring its driver. After PASS, FAIL, ERROR or timeout, keep affected
 resources unavailable until the application/platform restores hardware,
 driver context, interrupts, routing and pending status.
 
-I2C and classic SAR use ``zephyr,deferred-init`` on the tested controllers.
+I2C, CAN FD and classic SAR use ``zephyr,deferred-init`` on the tested devices.
 Their clock devices initialize at boot; deferring a controller does not defer
 its clocks. Configure the peripheral dividers for the test in devicetree.
 The adaptation prepares the test resources before the normal drivers start.

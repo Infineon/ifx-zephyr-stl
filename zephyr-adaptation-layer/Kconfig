@@ -208,6 +208,24 @@ config POST_MTB_STL_I2C
 	  cleanup, initialize the normal drivers. FAIL/ERROR leaves them
 	  uninitialized. Clients must wait for successful POST and readiness.
 
+config POST_MTB_STL_CANFD
+	bool "MTB-STL CAN FD loopback test"
+	depends on SOC_DIE_PSC3M5 || SOC_DIE_PSC3M6
+	depends on CAN_INFINEON_MCAN && CPU_CORTEX_M_HAS_VTOR
+	depends on !SMP && !MULTI_LEVEL_INTERRUPTS && !ARM_CUSTOM_INTERRUPT_CONTROLLER
+	depends on !DCACHE
+	select PINCTRL_NON_STATIC
+	help
+	  Boot-only internal-loopback test of one CAN FD channel before its
+	  Zephyr driver initializes. Requires zephyr,deferred-init on the
+	  channel, an initialized parent controller and usable clock divider.
+	  A private vector copy isolates the PDL ISR. Only PASS and successful
+	  cleanup permit device_init(); FAIL/ERROR leaves the driver unavailable.
+	  The unchanged vendor test sends 64-byte FD/BRS frames and blocks boot
+	  for about 2 seconds. Clients must check POST and device readiness.
+	  The STL module compiles the device-specific CAN FD PDL source from
+	  the existing Infineon HAL module; no Zephyr build-glue changes are needed.
+
 config POST_MTB_STL_ANALOG
 	bool "MTB-STL Analog Test"
 	depends on SOC_FAMILY_INFINEON_PSOC4 || SOC_FAMILY_INFINEON_CAT1

@@ -100,6 +100,7 @@ zephyr_library_sources_ifdef(CONFIG_POST_MTB_STL_CLOCK post/system/clock_test.c)
 zephyr_library_sources_ifdef(CONFIG_POST_MTB_STL_COUNTER post/tcpwm/counter_test.c)
 zephyr_library_sources_ifdef(CONFIG_POST_MTB_STL_SPI_LOOPBACK post/scb/spi_test.c)
 zephyr_library_sources_ifdef(CONFIG_POST_MTB_STL_I2C post/scb/i2c_test.c)
+zephyr_library_sources_ifdef(CONFIG_POST_MTB_STL_CANFD post/canfd/canfd_test.c)
 zephyr_library_sources_ifdef(CONFIG_POST_MTB_STL_ANALOG post/analog/adc_test.c)
 zephyr_library_sources_ifdef(CONFIG_POST_MTB_STL_COMPARATOR post/analog/comparator_test.c)
 zephyr_library_sources_ifdef(CONFIG_POST_MTB_STL_DAC post/analog/dac_test.c)
@@ -228,6 +229,20 @@ zephyr_library_sources_ifdef(CONFIG_POST_MTB_STL_SPI_LOOPBACK
 zephyr_library_sources_ifdef(CONFIG_POST_MTB_STL_I2C
   ${MTB_STL_BASE}/stl/scb/SelfTest_I2C_SCB.c
 )
+
+if(CONFIG_POST_MTB_STL_CANFD)
+  zephyr_library_include_directories(${MTB_STL_BASE}/stl/canfd)
+  zephyr_library_sources(${MTB_STL_BASE}/stl/canfd/SelfTest_CANFD.c)
+
+  if(CONFIG_SOC_DIE_PSC3M5)
+    set(canfd_pdl_dir ${ZEPHYR_HAL_INFINEON_MODULE_DIR}/mtb-pdl-cat1)
+  elseif(CONFIG_SOC_DIE_PSC3M6)
+    set(canfd_pdl_dir ${ZEPHYR_HAL_INFINEON_MODULE_DIR}/mtb-dsl-psc3m6/pdl)
+  else()
+    message(FATAL_ERROR "MTB-STL CAN FD supports only PSC3M5 and PSC3M6.")
+  endif()
+  zephyr_library_sources(${canfd_pdl_dir}/drivers/source/cy_canfd.c)
+endif()
 
 if(CONFIG_POST_MTB_STL_ANALOG OR CONFIG_POST_MTB_STL_COMPARATOR OR CONFIG_POST_MTB_STL_DAC)
   zephyr_library_sources(${MTB_STL_BASE}/stl/analog/SelfTest_Analog.c)
