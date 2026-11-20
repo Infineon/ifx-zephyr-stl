@@ -26,6 +26,11 @@ counter progress and interrupt completion within its own timeout; zero maps
 to PASS. The test changes period, compare, and counter values, rather than
 validating the application's current configuration.
 
+On PSoC4 and PSC3M6, the build defines ``NDEBUG`` only for the vendor counter
+source. This selects its explicit counter/ISR initialization calls; otherwise
+``CY_NO_ASSERT`` can discard those calls inside ``CY_ASSERT()``. The vendor
+measurement and PASS/FAIL checks remain enabled.
+
 No full deinitialization or restoration is performed. The vendor ISR can
 disable the counter on completion, but failure paths and retained IRQ/
 configuration state still require explicit quiescing and reinitialization

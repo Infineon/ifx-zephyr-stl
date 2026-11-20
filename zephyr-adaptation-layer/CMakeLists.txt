@@ -202,7 +202,8 @@ zephyr_library_sources_ifdef(CONFIG_POST_MTB_STL_UART_LOOPBACK
 
 if(CONFIG_POST_MTB_STL_COUNTER)
   zephyr_library_sources(${MTB_STL_BASE}/stl/timer_counter/SelfTest_Timer_Counter.c)
-  if(CONFIG_SOC_DIE_PSC3M6)
+  if(CONFIG_SOC_FAMILY_INFINEON_PSOC4 OR CONFIG_SOC_DIE_PSC3M6)
+    # Keep vendor initialization calls when CY_NO_ASSERT discards CY_ASSERT arguments.
     set_property(SOURCE ${MTB_STL_BASE}/stl/timer_counter/SelfTest_Timer_Counter.c
       APPEND PROPERTY COMPILE_DEFINITIONS NDEBUG)
   endif()
