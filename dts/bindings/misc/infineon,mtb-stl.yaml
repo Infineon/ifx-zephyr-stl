@@ -466,8 +466,9 @@ child-binding:
       type: phandles
       description: |
         Required in dac_test on PSC3M6: standalone DAC0 followed by DAC1.
-        Both must be enabled infineon,hppass-dac children of the same
-        HPPASS parent. The parent and both DACs require zephyr,deferred-init.
+        Both must be enabled infineon,hppass-dac-v3 children of the same
+        HPPASS parent; the earlier infineon,hppass-dac compatible is also
+        accepted. The parent and both DACs require zephyr,deferred-init.
         Disable every other child of that parent; the vendor test resets
         the entire HPPASS subsystem. This does not select CSG DAC slices.
 

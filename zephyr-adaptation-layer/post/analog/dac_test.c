@@ -27,8 +27,10 @@ BUILD_ASSERT(DT_NODE_HAS_COMPAT(DAC_STL_HPPASS_NODE, infineon_hppass_analog_v3) 
 BUILD_ASSERT(DT_SAME_NODE(DT_PARENT(DAC_STL_DAC1_NODE), DAC_STL_HPPASS_NODE) &&
 		     DT_CHILD_NUM_STATUS_OKAY(DAC_STL_HPPASS_NODE) == 2,
 	     "Only the two standalone DAC children may be enabled during DAC POST");
-BUILD_ASSERT(DT_NODE_HAS_COMPAT(DAC_STL_DAC0_NODE, infineon_hppass_dac) &&
-		     DT_NODE_HAS_COMPAT(DAC_STL_DAC1_NODE, infineon_hppass_dac),
+BUILD_ASSERT((DT_NODE_HAS_COMPAT(DAC_STL_DAC0_NODE, infineon_hppass_dac) ||
+		      DT_NODE_HAS_COMPAT(DAC_STL_DAC0_NODE, infineon_hppass_dac_v3)) &&
+		     (DT_NODE_HAS_COMPAT(DAC_STL_DAC1_NODE, infineon_hppass_dac) ||
+		      DT_NODE_HAS_COMPAT(DAC_STL_DAC1_NODE, infineon_hppass_dac_v3)),
 	     "The DAC test requires standalone DAC devices, not CSG DACs");
 BUILD_ASSERT(DT_REG_ADDR(DAC_STL_DAC0_NODE) ==
 		     HPPASS_BASE + offsetof(HPPASS_Type, DAC_BUFFER) &&
