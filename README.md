@@ -6,10 +6,10 @@ Test Library (MTB-STL).
 
 ## MTB-STL version
 
-- Full version: **3.6.0.6265** (from [mtb-stl/props.json](mtb-stl/props.json))
+- Full version: **3.7.0.7205** (from [mtb-stl/props.json](mtb-stl/props.json))
 - Upstream: [Infineon/mtb-stl](https://github.com/Infineon/mtb-stl)
-- Release tag: `release-v3.6.0`
-- Commit: `13e04f7748c481677f048bd836e4be9885ac8243`
+- Release tag: `release-v3.7.0`
+- Commit: `10f973ab4b3f443aab09b994c37cb16387d996c2`
 
 The unchanged vendor release is included in this repository as ordinary files.
 It is not a nested Git repository, a submodule, or a separate west project.

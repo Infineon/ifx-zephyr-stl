@@ -42,9 +42,9 @@ git diff -- mtb-stl
 
 1. Verify the public release tag and set both `MTB_STL_VERSION` and
    `MTB_STL_REVISION` in [update_assets.py](update_assets.py). Use the full
-   version from upstream `props.json` (currently `3.6.0.6265`) and the full
+   version from upstream `props.json` (currently `3.7.0.7205`) and the full
    verified upstream commit SHA. The corresponding tag omits the build
-   number: `release-v3.6.0`.
+   number: `release-v3.7.0`.
 2. Preserve any local vendor changes and ensure the asset directory is clean. Run
    `python scripts/update_assets.py` from the integration repository root.
    The script verifies the public tag's exact commit and the full version in
