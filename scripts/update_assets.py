@@ -16,8 +16,8 @@ import tarfile
 import tempfile
 
 
-MTB_STL_VERSION = "3.6.0.6265"
-MTB_STL_REVISION = "13e04f7748c481677f048bd836e4be9885ac8243"
+MTB_STL_VERSION = "3.7.0.7205"
+MTB_STL_REVISION = "10f973ab4b3f443aab09b994c37cb16387d996c2"
 MTB_STL_URL = "https://github.com/Infineon/mtb-stl.git"
 ROOT = Path(__file__).resolve().parents[1]
 
