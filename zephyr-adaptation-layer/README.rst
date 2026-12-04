@@ -70,7 +70,8 @@ Firmware that calls these missing APIs will require an implementation to link.
 Test documentation
 ******************
 
-* `CPU <post/cpu/README.rst>`_: registers, program counter, program flow, FPU.
+* `CPU <post/cpu/README.rst>`_: registers, APSR, CONTROL, PRIMASK, program
+  counter, program flow, FPU.
 * `Memory <post/memory/README.rst>`_: RAM March, stack tests, flash checksum.
 * `System <post/system/README.rst>`_: startup reference, WDT, interrupt, clock, DMA.
 * `GPIO <post/gpio/README.rst>`_: selected-pin pull-up/pull-down checks.

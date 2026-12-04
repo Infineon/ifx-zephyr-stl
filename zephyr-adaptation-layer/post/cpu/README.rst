@@ -22,6 +22,42 @@ enables them before returning. It is not an application callable service for
 arbitrary interrupt-locked contexts, nor an exhaustive CPU instruction test.
 No peripheral recovery is required.
 
+APSR, CONTROL and PRIMASK
+*************************
+
+These tests require MTB-STL 3.7 or later and support Cortex-M0+ (PSoC4) and
+Cortex-M33 (PSC3M5/PSC3M6). Architecture support does not establish
+device-specific safety qualification.
+
+All run boot-only at ``POST_KERNEL``, priority 50, in privileged Thread mode.
+Zero maps to PASS. Any returned nonzero status, including incorrect usage,
+maps to FAIL. No wiring or devicetree resources are needed.
+
+* ``CONFIG_POST_MTB_STL_APSR`` registers ``mtb_stl_apsr``. Complementary
+  patterns and branches check N/Z/C/V, plus Q on Thumb-2 and GE with DSP.
+  Q/GE are preserved. N/Z/C/V need not survive a function call.
+* ``CONFIG_POST_MTB_STL_CONTROL`` registers ``mtb_stl_control``. It checks
+  MSP/PSP selection and a private-stack push, plus FPCA in FPU builds and
+  SFPA in Secure FPU builds. nPRIV is excluded. It restores PRIMASK and
+  verifies stack/control restoration, including PSPLIM on Cortex-M33.
+  The shared test stack requires single-core execution.
+* ``CONFIG_POST_MTB_STL_PRIMASK`` registers ``mtb_stl_primask``. It checks
+  zero/one readback and restoration of the original mask. It temporarily
+  unmasks interrupts, so do not call it from an interrupt-locked section.
+  It does not test interrupt delivery or change BASEPRI.
+
+.. warning::
+
+   If CONTROL cannot verify stack/control restoration, it loops with
+   interrupts disabled. Software timeouts cannot recover this. Automatic
+   recovery needs a watchdog that is already running when ``POST_KERNEL``
+   tests execute; POST does not start one for this test. Otherwise, manual
+   reset is required.
+
+   FP-bit testing remains enabled. While CONTROL clears FPCA, an NMI/HardFault
+   handler using the FPU can corrupt a live FP context. Avoid FPU use in these
+   handlers during the test.
+
 Program counter
 ***************
 
