@@ -31,6 +31,9 @@ zephyr_library_include_directories(${MTB_STL_BASE}/export)
 
 # Include component directories
 zephyr_library_include_directories(${MTB_STL_BASE}/stl/cpu)
+zephyr_library_include_directories(${MTB_STL_BASE}/stl/apsr)
+zephyr_library_include_directories(${MTB_STL_BASE}/stl/control)
+zephyr_library_include_directories(${MTB_STL_BASE}/stl/primask)
 zephyr_library_include_directories(${MTB_STL_BASE}/stl/ram)
 zephyr_library_include_directories(${MTB_STL_BASE}/stl/stack)
 zephyr_library_include_directories(${MTB_STL_BASE}/stl/flash)
@@ -142,6 +145,20 @@ if(CONFIG_POST_MTB_STL_CPU_REGS OR CONFIG_POST_MTB_STL_CPU_PC OR CONFIG_POST_MTB
   zephyr_library_sources(${MTB_STL_BASE}/stl/cpu/SelfTest_CPU.c)
   zephyr_library_sources(${MTB_STL_BASE}/stl/TOOLCHAIN_GCC_ARM/SelfTest_CPU_Regs_GCC.S)
 endif()
+
+zephyr_library_sources_ifdef(CONFIG_POST_MTB_STL_APSR
+  ${MTB_STL_BASE}/stl/apsr/SelfTest_APSR.c
+  ${MTB_STL_BASE}/stl/TOOLCHAIN_GCC_ARM/SelfTest_APSR_GCC.S
+)
+
+zephyr_library_sources_ifdef(CONFIG_POST_MTB_STL_CONTROL
+  ${MTB_STL_BASE}/stl/control/SelfTest_CONTROL.c
+  ${MTB_STL_BASE}/stl/TOOLCHAIN_GCC_ARM/SelfTest_CONTROL_GCC.S
+)
+
+zephyr_library_sources_ifdef(CONFIG_POST_MTB_STL_PRIMASK
+  ${MTB_STL_BASE}/stl/primask/SelfTest_PRIMASK.c
+)
 
 if(CONFIG_POST_MTB_STL_STARTUP_CFGREG OR CONFIG_POST_MTB_STL_SAVE_STARTUP_CFGREG)
   zephyr_library_sources(${MTB_STL_BASE}/stl/regs/SelfTest_ConfigRegisters.c)

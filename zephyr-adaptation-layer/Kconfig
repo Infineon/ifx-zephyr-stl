@@ -40,6 +40,31 @@ config POST_MTB_STL_CPU_REGS
 	help
 	  Enable MTB-STL CPU register checkerboard test.
 
+config POST_MTB_STL_APSR
+	bool "APSR register test"
+	depends on CPU_CORTEX_M
+	help
+	  Boot-only test of the implemented APSR condition flags using
+	  complementary patterns and conditional branches.
+
+config POST_MTB_STL_CONTROL
+	bool "CONTROL register and stack selection test"
+	depends on CPU_CORTEX_M && !SMP
+	help
+	  Boot-only test from privileged Thread mode of stack selection and
+	  implemented floating-point context bits. Does not test nPRIV.
+	  If stack/control restoration cannot be verified, the vendor routine
+	  loops with interrupts disabled. Automatic recovery requires a running
+	  watchdog; POST does not start one for this test.
+
+config POST_MTB_STL_PRIMASK
+	bool "PRIMASK register test"
+	depends on CPU_CORTEX_M
+	help
+	  Boot-only readback test of the interrupt mask bit with values zero
+	  and one, then restoration of the original value. Temporarily enables
+	  maskable interrupts; do not invoke from an interrupt-locked context.
+
 config POST_MTB_STL_CPU_PC
 	bool "Program counter test"
 	depends on CPU_CORTEX_M && XIP && !ROMSTART_RELOCATION_ROM

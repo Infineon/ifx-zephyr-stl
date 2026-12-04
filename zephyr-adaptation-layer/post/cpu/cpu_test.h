@@ -15,6 +15,18 @@
 #include "SelfTest_CPU.h"
 #endif
 
+#ifdef CONFIG_POST_MTB_STL_APSR
+#include "SelfTest_APSR.h"
+#endif
+
+#ifdef CONFIG_POST_MTB_STL_CONTROL
+#include "SelfTest_CONTROL.h"
+#endif
+
+#ifdef CONFIG_POST_MTB_STL_PRIMASK
+#include "SelfTest_PRIMASK.h"
+#endif
+
 #ifdef CONFIG_POST_MTB_STL_FPU
 #include "SelfTest_FPU_Regs.h"
 #endif
